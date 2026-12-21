@@ -37,20 +37,28 @@ def generate_html_report(output_file: str = "report.html", auto_open: bool = Tru
 
     total_promos = len(notices)
     total_sale_units = sum(int(n.get("sale_units") or 0) for n in notices)
+    total_rental_units = sum(int(n.get("rental_units") or 0) for n in notices)
     open_reg_count = sum(1 for n in notices if (n.get("registration_status") or "") == "INSCRIPCIÓN ABIERTA")
     upcoming_reg_count = sum(1 for n in notices if (n.get("registration_status") or "") == "PRÓXIMA APERTURA")
 
-    # Orden inicial: inscripción abierta -> próxima apertura -> sin plazo -> cerrado, luego más viviendas en venta
+    # Orden inicial: inscripción abierta -> próxima apertura -> sin plazo -> cerrado,
+    # luego promociones con venta primero y más viviendas
     notices.sort(
         key=lambda n: (
             _registration_priority(n.get("registration_status", "")),
-            -(int(n.get("sale_units") or 0)),
+            0 if int(n.get("sale_units") or 0) > 0 else 1,
+            -(int(n.get("sale_units") or 0) + int(n.get("rental_units") or 0)),
             (n.get("location") or "").lower(),
         )
     )
 
     province_label = EVHA_PROVINCE_NAME.title() if EVHA_PROVINCE_NAME else "Comunitat Valenciana"
-    modalidad_label = "Compra (Venta)" if EVHA_MODALIDAD == "venta" else EVHA_MODALIDAD.capitalize()
+    if EVHA_MODALIDAD == "venta":
+        modalidad_label = "Compra (Venta)"
+    elif EVHA_MODALIDAD == "alquiler":
+        modalidad_label = "Alquiler Asequible"
+    else:
+        modalidad_label = "Todas las Promociones"
 
     html_content = f"""<!DOCTYPE html>
 <html lang="es">
@@ -378,6 +386,11 @@ def generate_html_report(output_file: str = "report.html", auto_open: bool = Tru
             color: #075985;
         }}
 
+        .unit-pending {{
+            background: #f1f5f9;
+            color: #475569;
+        }}
+
         .reg-banner {{
             margin-top: auto;
             padding: 10px 12px;
@@ -487,6 +500,10 @@ def generate_html_report(output_file: str = "report.html", auto_open: bool = Tru
                 <div class="stat-label">Viviendas en venta</div>
             </div>
             <div class="stat-pill">
+                <div class="stat-value">{total_rental_units}</div>
+                <div class="stat-label">Viviendas en alquiler</div>
+            </div>
+            <div class="stat-pill">
                 <div class="stat-value green">{open_reg_count}</div>
                 <div class="stat-label">Inscripción abierta</div>
             </div>
@@ -500,6 +517,16 @@ def generate_html_report(output_file: str = "report.html", auto_open: bool = Tru
             <div class="filter-group">
                 <label class="filter-label">🔍 Buscar promoción</label>
                 <input type="text" id="searchInput" class="input-control" onkeyup="applyFiltersAndSort()" placeholder="Municipio, calle, promotor o expediente...">
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">🏠 Modalidad</label>
+                <select id="modalityFilter" class="select-control" onchange="applyFiltersAndSort()">
+                    <option value="all">Todas (Compra y Alquiler)</option>
+                    <option value="venta">🏠 Compra (en VENTA)</option>
+                    <option value="alquiler">🔑 Alquiler / Alquiler EVHA</option>
+                    <option value="solo_alquiler">🔑 Solo Alquiler</option>
+                </select>
             </div>
 
             <div class="filter-group">
@@ -521,6 +548,7 @@ def generate_html_report(output_file: str = "report.html", auto_open: bool = Tru
                     <option value="adjudicada">📋 Adjudicada</option>
                     <option value="licitacion">📜 En licitación</option>
                     <option value="terminada">🔑 Terminada</option>
+                    <option value="otra">🏛️ Otras / Plan VIVE</option>
                 </select>
             </div>
 
@@ -529,6 +557,7 @@ def generate_html_report(output_file: str = "report.html", auto_open: bool = Tru
                 <select id="sortOrder" class="select-control" onchange="applyFiltersAndSort()">
                     <option value="priority">⭐ Prioridad de inscripción</option>
                     <option value="units-desc">🏠 Más viviendas en venta</option>
+                    <option value="total-units-desc">🏢 Más viviendas totales</option>
                     <option value="loc-asc">📍 Municipio (A - Z)</option>
                     <option value="date-desc">🕒 Más recientes primero</option>
                 </select>
@@ -623,6 +652,12 @@ def generate_html_report(output_file: str = "report.html", auto_open: bool = Tru
             units_html += f'<span class="unit-chip unit-sale">🏠 {sale_units} en VENTA</span>'
         if rental_units > 0:
             units_html += f'<span class="unit-chip unit-rent">🔑 {rental_units} alquiler EVHA</span>'
+        if not units_html:
+            units_html = '<span class="unit-chip unit-pending">⏳ Desglose pendiente de publicación</span>'
+
+        total_units = sale_units + rental_units
+        has_venta = "1" if sale_units > 0 else "0"
+        has_alquiler = "1" if rental_units > 0 else "0"
 
         footer_buttons = []
         if reg_url:
@@ -650,6 +685,9 @@ def generate_html_report(output_file: str = "report.html", auto_open: bool = Tru
         <div class="card"
              data-priority="{_registration_priority(reg_status)}"
              data-units="{sale_units}"
+             data-total-units="{total_units}"
+             data-has-venta="{has_venta}"
+             data-has-alquiler="{has_alquiler}"
              data-loc="{_esc(loc.lower())}"
              data-date="{_esc(created_at)}"
              data-reg="{reg_key}"
@@ -695,6 +733,7 @@ def generate_html_report(output_file: str = "report.html", auto_open: bool = Tru
 <script>
 function applyFiltersAndSort() {
     const searchInput = document.getElementById('searchInput').value.toLowerCase();
+    const modalityFilter = document.getElementById('modalityFilter').value;
     const regFilter = document.getElementById('regFilter').value;
     const phaseFilter = document.getElementById('phaseFilter').value;
     const sortOrder = document.getElementById('sortOrder').value;
@@ -705,10 +744,16 @@ function applyFiltersAndSort() {
 
     cards.forEach(card => {
         const textMatch = card.getAttribute('data-search').includes(searchInput);
+        const hasVenta = card.getAttribute('data-has-venta') === '1';
+        const hasAlquiler = card.getAttribute('data-has-alquiler') === '1';
+        const modalityMatch = (modalityFilter === 'all') ||
+            (modalityFilter === 'venta' && hasVenta) ||
+            (modalityFilter === 'alquiler' && hasAlquiler) ||
+            (modalityFilter === 'solo_alquiler' && !hasVenta && hasAlquiler);
         const regMatch = (regFilter === 'all') || (card.getAttribute('data-reg') === regFilter);
         const phaseMatch = (phaseFilter === 'all') || (card.getAttribute('data-phase') === phaseFilter);
 
-        if (textMatch && regMatch && phaseMatch) {
+        if (textMatch && modalityMatch && regMatch && phaseMatch) {
             card.style.display = "flex";
             visibleCount++;
         } else {
@@ -722,9 +767,13 @@ function applyFiltersAndSort() {
         if (sortOrder === 'priority') {
             const pDiff = parseInt(a.getAttribute('data-priority')) - parseInt(b.getAttribute('data-priority'));
             if (pDiff !== 0) return pDiff;
-            return parseInt(b.getAttribute('data-units')) - parseInt(a.getAttribute('data-units'));
+            const vDiff = parseInt(b.getAttribute('data-has-venta')) - parseInt(a.getAttribute('data-has-venta'));
+            if (vDiff !== 0) return vDiff;
+            return parseInt(b.getAttribute('data-total-units')) - parseInt(a.getAttribute('data-total-units'));
         } else if (sortOrder === 'units-desc') {
             return parseInt(b.getAttribute('data-units')) - parseInt(a.getAttribute('data-units'));
+        } else if (sortOrder === 'total-units-desc') {
+            return parseInt(b.getAttribute('data-total-units')) - parseInt(a.getAttribute('data-total-units'));
         } else if (sortOrder === 'loc-asc') {
             return a.getAttribute('data-loc').localeCompare(b.getAttribute('data-loc'), 'es');
         } else if (sortOrder === 'date-desc') {

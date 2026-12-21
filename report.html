@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plan VIVE EVha · Promociones en Valencia (Compra (Venta))</title>
+    <title>Plan VIVE EVha · Promociones en Valencia (Todas las Promociones)</title>
     <style>
         :root {
             --primary: #1d4ed8;
@@ -324,6 +324,11 @@
             color: #075985;
         }
 
+        .unit-pending {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
         .reg-banner {
             margin-top: auto;
             padding: 10px 12px;
@@ -413,7 +418,7 @@
     <div class="header-box">
         <div class="top-nav">
             <div>
-                <h1 class="main-title">🏛️ Plan VIVE EVha · Valencia (Compra (Venta))</h1>
+                <h1 class="main-title">🏛️ Plan VIVE EVha · Valencia (Todas las Promociones)</h1>
                 <div class="main-subtitle">
                     Monitor exclusivo del Buscador Oficial de Viviendas de Protección Pública (EVha / Generalitat Valenciana)
                 </div>
@@ -425,12 +430,16 @@
 
         <div class="stats-row">
             <div class="stat-pill">
-                <div class="stat-value blue">18</div>
+                <div class="stat-value blue">42</div>
                 <div class="stat-label">Promociones activas</div>
             </div>
             <div class="stat-pill">
                 <div class="stat-value">1145</div>
                 <div class="stat-label">Viviendas en venta</div>
+            </div>
+            <div class="stat-pill">
+                <div class="stat-value">833</div>
+                <div class="stat-label">Viviendas en alquiler</div>
             </div>
             <div class="stat-pill">
                 <div class="stat-value green">1</div>
@@ -446,6 +455,16 @@
             <div class="filter-group">
                 <label class="filter-label">🔍 Buscar promoción</label>
                 <input type="text" id="searchInput" class="input-control" onkeyup="applyFiltersAndSort()" placeholder="Municipio, calle, promotor o expediente...">
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">🏠 Modalidad</label>
+                <select id="modalityFilter" class="select-control" onchange="applyFiltersAndSort()">
+                    <option value="all">Todas (Compra y Alquiler)</option>
+                    <option value="venta">🏠 Compra (en VENTA)</option>
+                    <option value="alquiler">🔑 Alquiler / Alquiler EVHA</option>
+                    <option value="solo_alquiler">🔑 Solo Alquiler</option>
+                </select>
             </div>
 
             <div class="filter-group">
@@ -467,6 +486,7 @@
                     <option value="adjudicada">📋 Adjudicada</option>
                     <option value="licitacion">📜 En licitación</option>
                     <option value="terminada">🔑 Terminada</option>
+                    <option value="otra">🏛️ Otras / Plan VIVE</option>
                 </select>
             </div>
 
@@ -475,6 +495,7 @@
                 <select id="sortOrder" class="select-control" onchange="applyFiltersAndSort()">
                     <option value="priority">⭐ Prioridad de inscripción</option>
                     <option value="units-desc">🏠 Más viviendas en venta</option>
+                    <option value="total-units-desc">🏢 Más viviendas totales</option>
                     <option value="loc-asc">📍 Municipio (A - Z)</option>
                     <option value="date-desc">🕒 Más recientes primero</option>
                 </select>
@@ -483,8 +504,8 @@
     </div>
 
     <div class="counter-bar">
-        <div>Mostrando <span id="visibleCount">18</span> de <span id="totalCount">18</span> promociones en Valencia</div>
-        <div>Última actualización: 21/12/2026 19:24</div>
+        <div>Mostrando <span id="visibleCount">42</span> de <span id="totalCount">42</span> promociones en Valencia</div>
+        <div>Última actualización: 21/12/2026 19:34</div>
     </div>
 
     <div class="grid" id="cardsGrid">
@@ -492,6 +513,9 @@
         <div class="card"
              data-priority="1"
              data-units="58"
+             data-total-units="69"
+             data-has-venta="1"
+             data-has-alquiler="1"
              data-loc="sagunto (valencia)"
              data-date="2026-12-21 19:24:46.190477"
              data-reg="abierta"
@@ -528,6 +552,9 @@
         <div class="card"
              data-priority="2"
              data-units="28"
+             data-total-units="32"
+             data-has-venta="1"
+             data-has-alquiler="1"
              data-loc="valencia/valència (valencia)"
              data-date="2026-12-21 19:24:46.158419"
              data-reg="proxima"
@@ -564,6 +591,9 @@
         <div class="card"
              data-priority="2"
              data-units="26"
+             data-total-units="30"
+             data-has-venta="1"
+             data-has-alquiler="1"
              data-loc="valencia/valència (valencia)"
              data-date="2026-12-21 19:24:46.154089"
              data-reg="proxima"
@@ -600,6 +630,9 @@
         <div class="card"
              data-priority="2"
              data-units="13"
+             data-total-units="15"
+             data-has-venta="1"
+             data-has-alquiler="1"
              data-loc="valencia/valència (valencia)"
              data-date="2026-12-21 19:24:46.163083"
              data-reg="proxima"
@@ -636,6 +669,9 @@
         <div class="card"
              data-priority="3"
              data-units="145"
+             data-total-units="145"
+             data-has-venta="1"
+             data-has-alquiler="0"
              data-loc="sagunto (valencia)"
              data-date="2026-12-21 19:24:46.212557"
              data-reg="sin_plazo"
@@ -671,7 +707,49 @@
 
         <div class="card"
              data-priority="3"
+             data-units="102"
+             data-total-units="132"
+             data-has-venta="1"
+             data-has-alquiler="1"
+             data-loc="el puig de santa maria (valencia)"
+             data-date="2026-12-21 19:24:46.168476"
+             data-reg="sin_plazo"
+             data-phase="adjudicada"
+             data-search="el puig de santa maria — cl rodriguez de trujillo y m 3 p-2.3 el puig de santa maria (valencia) at espacios sl v-ecsa-24/00024 adjudicada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2400024.jpg" alt="EL PUIG DE SANTA MARIA — CL RODRIGUEZ DE TRUJILLO Y M 3 P-2.3" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
+                <div class="phase-tag">ADJUDICADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 EL PUIG DE SANTA MARIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-24/00024</span>
+                </div>
+                <h3 class="card-title">EL PUIG DE SANTA MARIA — CL RODRIGUEZ DE TRUJILLO Y M 3 P-2.3</h3>
+                <div class="promoter-line">🏢 AT ESPACIOS SL</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 102 en VENTA</span><span class="unit-chip unit-rent">🔑 30 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.594531,-0.306717" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
              data-units="120"
+             data-total-units="120"
+             data-has-venta="1"
+             data-has-alquiler="0"
              data-loc="valencia/valència (valencia)"
              data-date="2026-12-21 19:24:46.226111"
              data-reg="sin_plazo"
@@ -708,6 +786,9 @@
         <div class="card"
              data-priority="3"
              data-units="120"
+             data-total-units="120"
+             data-has-venta="1"
+             data-has-alquiler="0"
              data-loc="valencia/valència (valencia)"
              data-date="2026-12-21 19:24:46.221998"
              data-reg="sin_plazo"
@@ -744,6 +825,9 @@
         <div class="card"
              data-priority="3"
              data-units="120"
+             data-total-units="120"
+             data-has-venta="1"
+             data-has-alquiler="0"
              data-loc="valencia/valència (valencia)"
              data-date="2026-12-21 19:24:46.217668"
              data-reg="sin_plazo"
@@ -779,43 +863,10 @@
 
         <div class="card"
              data-priority="3"
-             data-units="102"
-             data-loc="el puig de santa maria (valencia)"
-             data-date="2026-12-21 19:24:46.168476"
-             data-reg="sin_plazo"
-             data-phase="adjudicada"
-             data-search="el puig de santa maria — cl rodriguez de trujillo y m 3 p-2.3 el puig de santa maria (valencia) at espacios sl v-ecsa-24/00024 adjudicada sin plazo publicado ">
-            <div class="card-image-wrap">
-                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2400024.jpg" alt="EL PUIG DE SANTA MARIA — CL RODRIGUEZ DE TRUJILLO Y M 3 P-2.3" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
-                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
-                <div class="phase-tag">ADJUDICADA</div>
-            </div>
-
-            <div class="card-body">
-                <div class="top-meta">
-                    <span class="location-tag">📍 EL PUIG DE SANTA MARIA (VALENCIA)</span>
-                    <span class="exp-code">#V-ECSA-24/00024</span>
-                </div>
-                <h3 class="card-title">EL PUIG DE SANTA MARIA — CL RODRIGUEZ DE TRUJILLO Y M 3 P-2.3</h3>
-                <div class="promoter-line">🏢 AT ESPACIOS SL</div>
-
-                <div class="units-box">
-                    <span class="unit-chip unit-sale">🏠 102 en VENTA</span><span class="unit-chip unit-rent">🔑 30 alquiler EVHA</span>
-                </div>
-
-                <div class="reg-banner none">
-                    ⚪ Pendiente de apertura de plazo de inscripción
-                </div>
-            </div>
-
-            <div class="card-footer">
-                <a href="https://www.google.com/maps?q=39.594531,-0.306717" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
-            </div>
-        </div>
-
-        <div class="card"
-             data-priority="3"
              data-units="73"
+             data-total-units="99"
+             data-has-venta="1"
+             data-has-alquiler="1"
              data-loc="el puig de santa maria (valencia)"
              data-date="2026-12-21 19:24:46.172683"
              data-reg="sin_plazo"
@@ -851,7 +902,49 @@
 
         <div class="card"
              data-priority="3"
+             data-units="62"
+             data-total-units="78"
+             data-has-venta="1"
+             data-has-alquiler="1"
+             data-loc="el puig de santa maria (valencia)"
+             data-date="2026-12-21 19:24:46.176875"
+             data-reg="sin_plazo"
+             data-phase="adjudicada"
+             data-search="el puig de santa maria — cl max aub 4 p-2.2 el puig de santa maria (valencia) fomento vivienda asequible sl v-ecsa-24/00023 adjudicada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2400023.jpg" alt="EL PUIG DE SANTA MARIA — CL MAX AUB 4 P-2.2" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
+                <div class="phase-tag">ADJUDICADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 EL PUIG DE SANTA MARIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-24/00023</span>
+                </div>
+                <h3 class="card-title">EL PUIG DE SANTA MARIA — CL MAX AUB 4 P-2.2</h3>
+                <div class="promoter-line">🏢 FOMENTO VIVIENDA ASEQUIBLE SL</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 62 en VENTA</span><span class="unit-chip unit-rent">🔑 16 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.595706,-0.306042" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
              data-units="70"
+             data-total-units="70"
+             data-has-venta="1"
+             data-has-alquiler="0"
              data-loc="gandia (valencia)"
              data-date="2026-12-21 19:24:46.199128"
              data-reg="sin_plazo"
@@ -888,6 +981,9 @@
         <div class="card"
              data-priority="3"
              data-units="65"
+             data-total-units="65"
+             data-has-venta="1"
+             data-has-alquiler="0"
              data-loc="gandia (valencia)"
              data-date="2026-12-21 19:24:46.181221"
              data-reg="sin_plazo"
@@ -924,42 +1020,9 @@
         <div class="card"
              data-priority="3"
              data-units="62"
-             data-loc="el puig de santa maria (valencia)"
-             data-date="2026-12-21 19:24:46.176875"
-             data-reg="sin_plazo"
-             data-phase="adjudicada"
-             data-search="el puig de santa maria — cl max aub 4 p-2.2 el puig de santa maria (valencia) fomento vivienda asequible sl v-ecsa-24/00023 adjudicada sin plazo publicado ">
-            <div class="card-image-wrap">
-                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2400023.jpg" alt="EL PUIG DE SANTA MARIA — CL MAX AUB 4 P-2.2" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
-                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
-                <div class="phase-tag">ADJUDICADA</div>
-            </div>
-
-            <div class="card-body">
-                <div class="top-meta">
-                    <span class="location-tag">📍 EL PUIG DE SANTA MARIA (VALENCIA)</span>
-                    <span class="exp-code">#V-ECSA-24/00023</span>
-                </div>
-                <h3 class="card-title">EL PUIG DE SANTA MARIA — CL MAX AUB 4 P-2.2</h3>
-                <div class="promoter-line">🏢 FOMENTO VIVIENDA ASEQUIBLE SL</div>
-
-                <div class="units-box">
-                    <span class="unit-chip unit-sale">🏠 62 en VENTA</span><span class="unit-chip unit-rent">🔑 16 alquiler EVHA</span>
-                </div>
-
-                <div class="reg-banner none">
-                    ⚪ Pendiente de apertura de plazo de inscripción
-                </div>
-            </div>
-
-            <div class="card-footer">
-                <a href="https://www.google.com/maps?q=39.595706,-0.306042" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
-            </div>
-        </div>
-
-        <div class="card"
-             data-priority="3"
-             data-units="62"
+             data-total-units="62"
+             data-has-venta="1"
+             data-has-alquiler="0"
              data-loc="pobla de vallbona, la (valencia)"
              data-date="2026-12-21 19:24:46.208422"
              data-reg="sin_plazo"
@@ -996,6 +1059,9 @@
         <div class="card"
              data-priority="3"
              data-units="37"
+             data-total-units="42"
+             data-has-venta="1"
+             data-has-alquiler="1"
              data-loc="gandia (valencia)"
              data-date="2026-12-21 19:24:46.149052"
              data-reg="sin_plazo"
@@ -1032,6 +1098,9 @@
         <div class="card"
              data-priority="3"
              data-units="21"
+             data-total-units="29"
+             data-has-venta="1"
+             data-has-alquiler="1"
              data-loc="valencia/valència (valencia)"
              data-date="2026-12-21 19:24:46.194637"
              data-reg="sin_plazo"
@@ -1068,6 +1137,9 @@
         <div class="card"
              data-priority="3"
              data-units="15"
+             data-total-units="18"
+             data-has-venta="1"
+             data-has-alquiler="1"
              data-loc="manises (valencia)"
              data-date="2026-12-21 19:24:46.185887"
              data-reg="sin_plazo"
@@ -1104,6 +1176,9 @@
         <div class="card"
              data-priority="3"
              data-units="8"
+             data-total-units="8"
+             data-has-venta="1"
+             data-has-alquiler="0"
              data-loc="manises (valencia)"
              data-date="2026-12-21 19:24:46.203575"
              data-reg="sin_plazo"
@@ -1137,6 +1212,942 @@
             </div>
         </div>
 
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="184"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:34:29.050564"
+             data-reg="sin_plazo"
+             data-phase="terminada"
+             data-search="valencia/valència — cl pai la torre 3 valencia/valència (valencia) entidad valenciana de vivienda y suelo v-ppvp-25/00019 terminada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500051.jpg" alt="VALENCIA/VALÈNCIA — CL PAI LA TORRE 3" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-term">🔑 TERMINADA</div>
+                <div class="phase-tag">TERMINADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-25/00019</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL PAI LA TORRE 3</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 184 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/portal/castellano/solicitantes.php" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.436224,-0.393827" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="91"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:34:29.040558"
+             data-reg="sin_plazo"
+             data-phase="construccion"
+             data-search="valencia/valència — cl vicente miguel carceler 27 valencia/valència (valencia) redes 2 promotora inversiones 2018 v sl v-ppvp-25/00008 en construcción sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500016.jpg" alt="VALENCIA/VALÈNCIA — CL VICENTE MIGUEL CARCELER 27" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏗️ EN CONSTRUCCIÓN</div>
+                <div class="phase-tag">EN CONSTRUCCIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-25/00008</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL VICENTE MIGUEL CARCELER 27</h3>
+                <div class="promoter-line">🏢 REDES 2 PROMOTORA INVERSIONES 2018 V SL</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 91 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.culmia.com/es/vivienda-asequible-valencia" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.447218,-0.377099" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="67"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="gandia (valencia)"
+             data-date="2026-12-21 19:34:29.002991"
+             data-reg="sin_plazo"
+             data-phase="construccion"
+             data-search="gandia — cl monduver 60 gandia (valencia) entidad valenciana de vivienda y suelo v-ppvp-25/00015 en construcción sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500052.jpg" alt="GANDIA — CL MONDUVER 60" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏗️ EN CONSTRUCCIÓN</div>
+                <div class="phase-tag">EN CONSTRUCCIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 GANDIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-25/00015</span>
+                </div>
+                <h3 class="card-title">GANDIA — CL MONDUVER 60</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 67 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/portal/castellano/solicitantes.php" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=38.974561,-0.185753" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="57"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="torrent (valencia)"
+             data-date="2026-12-21 19:34:29.154194"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="torrent — cl artesans ( parcela b1 ue3.1 benisaet ) 15 torrent (valencia) entidad valenciana de vivienda y suelo v-ppvp-25/00022 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="TORRENT — CL ARTESANS ( PARCELA B1 UE3.1 BENISAET ) 15" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 TORRENT (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-25/00022</span>
+                </div>
+                <h3 class="card-title">TORRENT — CL ARTESANS ( PARCELA B1 UE3.1 BENISAET ) 15</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 57 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/portal/castellano/solicitantes.php" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.443099,-0.459649" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="55"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="carcaixent (valencia)"
+             data-date="2026-12-21 19:34:29.113636"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="carcaixent — calle barranc de gaianes 36 carcaixent (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00022 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="CARCAIXENT — CALLE BARRANC DE GAIANES 36" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 CARCAIXENT (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00022</span>
+                </div>
+                <h3 class="card-title">CARCAIXENT — CALLE BARRANC DE GAIANES 36</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 55 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.115621,-0.447777" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="36"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="silla (valencia)"
+             data-date="2026-12-21 19:34:29.149497"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="silla — calle l&#x27;horta 4 silla (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00021 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="SILLA — CALLE L&#x27;HORTA 4" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 SILLA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00021</span>
+                </div>
+                <h3 class="card-title">SILLA — CALLE L&#x27;HORTA 4</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 36 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://WWW.EVHA.ES" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.366119,-0.414007" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="34"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="torrent (valencia)"
+             data-date="2026-12-21 19:34:29.092755"
+             data-reg="sin_plazo"
+             data-phase="adjudicada"
+             data-search="torrent — cl mestre sosa 26 torrent (valencia) entidad valenciana de vivienda y suelo v-ppvp-25/00021 adjudicada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-PPVP-2500021.jpg" alt="TORRENT — CL MESTRE SOSA 26" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
+                <div class="phase-tag">ADJUDICADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 TORRENT (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-25/00021</span>
+                </div>
+                <h3 class="card-title">TORRENT — CL MESTRE SOSA 26</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 34 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.442202,-0.459955" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="30"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="albal (valencia)"
+             data-date="2026-12-21 19:34:28.986895"
+             data-reg="sin_plazo"
+             data-phase="construccion"
+             data-search="albal — cl alcasser 30 albal (valencia) entidad valenciana de vivienda y suelo v-ppvp-25/00020 en construcción sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-PPVP-2500020.jpg" alt="ALBAL — CL ALCASSER 30" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏗️ EN CONSTRUCCIÓN</div>
+                <div class="phase-tag">EN CONSTRUCCIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 ALBAL (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-25/00020</span>
+                </div>
+                <h3 class="card-title">ALBAL — CL ALCASSER 30</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 30 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.393847,-0.407608" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="30"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="utiel (valencia)"
+             data-date="2026-12-21 19:34:29.097731"
+             data-reg="sin_plazo"
+             data-phase="adjudicada"
+             data-search="utiel — av moya 101 utiel (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00001 adjudicada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-PPVP-2600001.jpg" alt="UTIEL — AV MOYA 101" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
+                <div class="phase-tag">ADJUDICADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 UTIEL (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00001</span>
+                </div>
+                <h3 class="card-title">UTIEL — AV MOYA 101</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 30 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.575921,-1.211099" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="26"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="alberic (valencia)"
+             data-date="2026-12-21 19:34:29.045272"
+             data-reg="sin_plazo"
+             data-phase="terminada"
+             data-search="alberic — av ribera alta 10 alberic (valencia) entidad valenciana de vivienda y suelo v-ppvp-25/00016 terminada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-PPVP-2500016.jpg" alt="ALBERIC — AV RIBERA ALTA 10" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-term">🔑 TERMINADA</div>
+                <div class="phase-tag">TERMINADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 ALBERIC (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-25/00016</span>
+                </div>
+                <h3 class="card-title">ALBERIC — AV RIBERA ALTA 10</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 26 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/portal/castellano/solicitantes.php" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.116795,-0.526523" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="24"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="riba-roja del turia (valencia)"
+             data-date="2026-12-21 19:34:29.197518"
+             data-reg="sin_plazo"
+             data-phase="otra"
+             data-search="riba-roja del turia — calle hernan cortes 2 riba-roja del turia (valencia) evha / plan vive v-ppvp-26/00024 plan vive sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="RIBA-ROJA DEL TURIA — CALLE HERNAN CORTES 2" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏛️ PLAN VIVE</div>
+                <div class="phase-tag">PLAN VIVE</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 RIBA-ROJA DEL TURIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00024</span>
+                </div>
+                <h3 class="card-title">RIBA-ROJA DEL TURIA — CALLE HERNAN CORTES 2</h3>
+                <div class="promoter-line">🏢 EVha / Plan VIVE</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 24 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.548329,-0.572267" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="18"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:34:29.035490"
+             data-reg="sin_plazo"
+             data-phase="construccion"
+             data-search="valencia/valència — cl joaquin ballester 17 valencia/valència (valencia) entidad valenciana de vivienda y suelo v-ppvp-25/00023 en construcción sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-PPVP-2500023.jpg" alt="VALENCIA/VALÈNCIA — CL JOAQUIN BALLESTER 17" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏗️ EN CONSTRUCCIÓN</div>
+                <div class="phase-tag">EN CONSTRUCCIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-25/00023</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL JOAQUIN BALLESTER 17</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 18 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/portal/castellano/solicitantes.php" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.484165,-0.386855" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="10"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:34:29.209363"
+             data-reg="sin_plazo"
+             data-phase="otra"
+             data-search="valencia/valència — calle sogueros 10 valencia/valència (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00026 plan vive sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="VALENCIA/VALÈNCIA — CALLE SOGUEROS 10" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏛️ PLAN VIVE</div>
+                <div class="phase-tag">PLAN VIVE</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00026</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CALLE SOGUEROS 10</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 10 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.47864,-0.380587" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="8"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="montcada/moncada (valencia)"
+             data-date="2026-12-21 19:34:29.191496"
+             data-reg="sin_plazo"
+             data-phase="otra"
+             data-search="montcada/moncada (v-ppvp-26/00014) montcada/moncada (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00014 plan vive sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="MONTCADA/MONCADA (V-PPVP-26/00014)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏛️ PLAN VIVE</div>
+                <div class="phase-tag">PLAN VIVE</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 MONTCADA/MONCADA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00014</span>
+                </div>
+                <h3 class="card-title">MONTCADA/MONCADA (V-PPVP-26/00014)</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 8 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.548962,-0.40048" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="8"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="montcada/moncada (valencia)"
+             data-date="2026-12-21 19:34:29.186092"
+             data-reg="sin_plazo"
+             data-phase="otra"
+             data-search="montcada/moncada (v-ppvp-26/00015) montcada/moncada (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00015 plan vive sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="MONTCADA/MONCADA (V-PPVP-26/00015)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏛️ PLAN VIVE</div>
+                <div class="phase-tag">PLAN VIVE</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 MONTCADA/MONCADA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00015</span>
+                </div>
+                <h3 class="card-title">MONTCADA/MONCADA (V-PPVP-26/00015)</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 8 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.548904,-0.397934" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="8"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="montcada/moncada (valencia)"
+             data-date="2026-12-21 19:34:29.180865"
+             data-reg="sin_plazo"
+             data-phase="otra"
+             data-search="montcada/moncada (v-ppvp-26/00016) montcada/moncada (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00016 plan vive sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="MONTCADA/MONCADA (V-PPVP-26/00016)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏛️ PLAN VIVE</div>
+                <div class="phase-tag">PLAN VIVE</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 MONTCADA/MONCADA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00016</span>
+                </div>
+                <h3 class="card-title">MONTCADA/MONCADA (V-PPVP-26/00016)</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 8 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.548596,-0.400383" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="8"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="montcada/moncada (valencia)"
+             data-date="2026-12-21 19:34:29.175263"
+             data-reg="sin_plazo"
+             data-phase="otra"
+             data-search="montcada/moncada (v-ppvp-26/00017) montcada/moncada (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00017 plan vive sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="MONTCADA/MONCADA (V-PPVP-26/00017)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏛️ PLAN VIVE</div>
+                <div class="phase-tag">PLAN VIVE</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 MONTCADA/MONCADA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00017</span>
+                </div>
+                <h3 class="card-title">MONTCADA/MONCADA (V-PPVP-26/00017)</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 8 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.548742,-0.397736" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="8"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:34:29.203335"
+             data-reg="sin_plazo"
+             data-phase="otra"
+             data-search="valencia/valència — calle palomino 6 valencia/valència (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00025 plan vive sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="VALENCIA/VALÈNCIA — CALLE PALOMINO 6" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏛️ PLAN VIVE</div>
+                <div class="phase-tag">PLAN VIVE</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00025</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CALLE PALOMINO 6</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 8 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.478435,-0.376989" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="8"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:34:29.056496"
+             data-reg="sin_plazo"
+             data-phase="terminada"
+             data-search="valencia/valència — pz del arbol 2 valencia/valència (valencia) entidad valenciana de vivienda y suelo v-ppvp-25/00018 terminada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-PPVP-2500018.jpg" alt="VALENCIA/VALÈNCIA — PZ DEL ARBOL 2" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-term">🔑 TERMINADA</div>
+                <div class="phase-tag">TERMINADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-25/00018</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — PZ DEL ARBOL 2</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 8 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/portal/castellano/solicitantes.php" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.478557,-0.378818" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="6"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:34:29.227834"
+             data-reg="sin_plazo"
+             data-phase="otra"
+             data-search="valencia/valència — cl vicente brull 67 valencia/valència (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00009 plan vive sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="VALENCIA/VALÈNCIA — CL VICENTE BRULL 67" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏛️ PLAN VIVE</div>
+                <div class="phase-tag">PLAN VIVE</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00009</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL VICENTE BRULL 67</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 6 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/portal/castellano/solicitantes.php" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.465286,-0.332761" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="3"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:34:29.221854"
+             data-reg="sin_plazo"
+             data-phase="otra"
+             data-search="valencia/valència — cl ripalda 26 valencia/valència (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00003 plan vive sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="VALENCIA/VALÈNCIA — CL RIPALDA 26" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏛️ PLAN VIVE</div>
+                <div class="phase-tag">PLAN VIVE</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00003</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL RIPALDA 26</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 3 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/portal/castellano/solicitantes.php" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.478625,-0.381633" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="3"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:34:29.215377"
+             data-reg="sin_plazo"
+             data-phase="otra"
+             data-search="valencia/valència — cl pintor fillol 11 valencia/valència (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00002 plan vive sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="VALENCIA/VALÈNCIA — CL PINTOR FILLOL 11" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏛️ PLAN VIVE</div>
+                <div class="phase-tag">PLAN VIVE</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00002</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL PINTOR FILLOL 11</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 3 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/portal/castellano/solicitantes.php" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.478871,-0.378381" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="2"
+             data-has-venta="0"
+             data-has-alquiler="1"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:34:29.030126"
+             data-reg="sin_plazo"
+             data-phase="construccion"
+             data-search="valencia/valència — cl garcilaso 5 valencia/valència (valencia) entidad valenciana de vivienda y suelo v-ppvp-26/00004 en construcción sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="VALENCIA/VALÈNCIA — CL GARCILASO 5" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏗️ EN CONSTRUCCIÓN</div>
+                <div class="phase-tag">EN CONSTRUCCIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00004</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL GARCILASO 5</h3>
+                <div class="promoter-line">🏢 ENTIDAD VALENCIANA DE VIVIENDA Y SUELO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-rent">🔑 2 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/portal/castellano/solicitantes.php" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🌐 Web promotor</a><a href="https://www.google.com/maps?q=39.479268,-0.377419" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="0"
+             data-total-units="0"
+             data-has-venta="0"
+             data-has-alquiler="0"
+             data-loc="betera (valencia)"
+             data-date="2026-12-21 19:34:29.108119"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="betera — cl sector-r3 4 betera (valencia) pendiente de adjudicación (en licitación) v-ecsa-24/00004 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="BETERA — CL SECTOR-R3 4" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 BETERA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-24/00004</span>
+                </div>
+                <h3 class="card-title">BETERA — CL SECTOR-R3 4</h3>
+                <div class="promoter-line">🏢 Pendiente de adjudicación (En licitación)</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-pending">⏳ Desglose pendiente de publicación</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.583334,-0.452516" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
     </div>
 
     <footer>
@@ -1147,6 +2158,7 @@
 <script>
 function applyFiltersAndSort() {
     const searchInput = document.getElementById('searchInput').value.toLowerCase();
+    const modalityFilter = document.getElementById('modalityFilter').value;
     const regFilter = document.getElementById('regFilter').value;
     const phaseFilter = document.getElementById('phaseFilter').value;
     const sortOrder = document.getElementById('sortOrder').value;
@@ -1157,10 +2169,16 @@ function applyFiltersAndSort() {
 
     cards.forEach(card => {
         const textMatch = card.getAttribute('data-search').includes(searchInput);
+        const hasVenta = card.getAttribute('data-has-venta') === '1';
+        const hasAlquiler = card.getAttribute('data-has-alquiler') === '1';
+        const modalityMatch = (modalityFilter === 'all') ||
+            (modalityFilter === 'venta' && hasVenta) ||
+            (modalityFilter === 'alquiler' && hasAlquiler) ||
+            (modalityFilter === 'solo_alquiler' && !hasVenta && hasAlquiler);
         const regMatch = (regFilter === 'all') || (card.getAttribute('data-reg') === regFilter);
         const phaseMatch = (phaseFilter === 'all') || (card.getAttribute('data-phase') === phaseFilter);
 
-        if (textMatch && regMatch && phaseMatch) {
+        if (textMatch && modalityMatch && regMatch && phaseMatch) {
             card.style.display = "flex";
             visibleCount++;
         } else {
@@ -1174,9 +2192,13 @@ function applyFiltersAndSort() {
         if (sortOrder === 'priority') {
             const pDiff = parseInt(a.getAttribute('data-priority')) - parseInt(b.getAttribute('data-priority'));
             if (pDiff !== 0) return pDiff;
-            return parseInt(b.getAttribute('data-units')) - parseInt(a.getAttribute('data-units'));
+            const vDiff = parseInt(b.getAttribute('data-has-venta')) - parseInt(a.getAttribute('data-has-venta'));
+            if (vDiff !== 0) return vDiff;
+            return parseInt(b.getAttribute('data-total-units')) - parseInt(a.getAttribute('data-total-units'));
         } else if (sortOrder === 'units-desc') {
             return parseInt(b.getAttribute('data-units')) - parseInt(a.getAttribute('data-units'));
+        } else if (sortOrder === 'total-units-desc') {
+            return parseInt(b.getAttribute('data-total-units')) - parseInt(a.getAttribute('data-total-units'));
         } else if (sortOrder === 'loc-asc') {
             return a.getAttribute('data-loc').localeCompare(b.getAttribute('data-loc'), 'es');
         } else if (sortOrder === 'date-desc') {

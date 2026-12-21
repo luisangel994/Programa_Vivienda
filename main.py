@@ -7,6 +7,7 @@ from typing import List, Tuple
 from config import (
     EVHA_INCLUDE_LICITACION,
     EVHA_MODALIDAD,
+    EVHA_NOTIFY_MODALIDAD,
     EVHA_PLAN_VIVE_INDEX_URL,
     EVHA_PROVINCE_NAME,
     LOOP_INTERVAL_SECONDS,
@@ -40,6 +41,15 @@ logging.basicConfig(
 logger = logging.getLogger("ValenciaViviendaMain")
 
 
+def should_notify_item(item: NoticeItem) -> bool:
+    """Determina si una promoción cumple el filtro de modalidad para enviar alerta por Telegram."""
+    if EVHA_NOTIFY_MODALIDAD == "venta":
+        return item.sale_units > 0
+    if EVHA_NOTIFY_MODALIDAD == "alquiler":
+        return item.rental_units > 0
+    return True
+
+
 def run_pipeline(send_notifications: bool = True) -> Tuple[int, int]:
     """
     Ejecuta el pipeline exclusivo de EVha Plan VIVE:
@@ -50,7 +60,8 @@ def run_pipeline(send_notifications: bool = True) -> Tuple[int, int]:
     logger.info(
         f"Fuente exclusiva: {EVHA_PLAN_VIVE_INDEX_URL} | "
         f"Provincia: {EVHA_PROVINCE_NAME or 'TODAS'} | "
-        f"Modalidad: {EVHA_MODALIDAD.upper()} | "
+        f"Catálogo: {EVHA_MODALIDAD.upper()} | "
+        f"Alertas Telegram: {EVHA_NOTIFY_MODALIDAD.upper()} | "
         f"Incluir licitación: {'SÍ' if EVHA_INCLUDE_LICITACION else 'NO'}"
     )
 
@@ -101,7 +112,7 @@ def run_pipeline(send_notifications: bool = True) -> Tuple[int, int]:
                 f"| {item.phase} | {item.units} | {item.registration_status}"
             )
             notified_success = False
-            if send_notifications and notifier.is_configured():
+            if send_notifications and notifier.is_configured() and should_notify_item(item):
                 notified_success = notifier.notify_item(item)
 
             save_notice(
@@ -151,7 +162,7 @@ def run_pipeline(send_notifications: bool = True) -> Tuple[int, int]:
                     f"🔔 ¡CAMBIO EN INSCRIPCIÓN! [{item.expediente}] {item.title}: "
                     f"'{prev_reg[0]}' -> '{curr_reg[0]}' ({curr_reg[1]})"
                 )
-                if send_notifications and notifier.is_configured():
+                if send_notifications and notifier.is_configured() and should_notify_item(item):
                     notified_update = notifier.notify_registration_update(
                         item=item,
                         prev_status=prev_reg[0],
@@ -276,15 +287,18 @@ def main():
         if args.notify_summary and not args.no_notify:
             active_notices = get_notices_full(limit=300, only_active=True)
             total_active = len(active_notices)
+            sale_promos = [n for n in active_notices if int(n.get("sale_units") or 0) > 0]
             open_count = sum(1 for n in active_notices if n.get("registration_status") == "INSCRIPCIÓN ABIERTA")
             upcoming_count = sum(1 for n in active_notices if n.get("registration_status") == "PRÓXIMA APERTURA")
             total_sale_units = sum(int(n.get("sale_units") or 0) for n in active_notices)
+            total_rental_units = sum(int(n.get("rental_units") or 0) for n in active_notices)
 
             notifier = TelegramNotifier()
             summary_msg = (
-                f"<b>🤖 Monitor EVha Plan VIVE (Valencia · Compra)</b>\n\n"
+                f"<b>🤖 Monitor EVha Plan VIVE (Provincia de Valencia)</b>\n\n"
                 f"✅ Rastreo ejecutado con éxito.\n"
-                f"📊 Promociones activas: <b>{total_active}</b> ({total_sale_units} viviendas en venta)\n"
+                f"📊 Promociones en catálogo: <b>{total_active}</b> ({len(sale_promos)} con venta)\n"
+                f"🏠 Viviendas: <b>{total_sale_units}</b> en venta · <b>{total_rental_units}</b> en alquiler\n"
                 f"🟢 Con inscripción abierta: <b>{open_count}</b>\n"
                 f"🟡 Próxima apertura anunciada: <b>{upcoming_count}</b>\n"
                 f"🚨 Nuevas promociones hoy: <b>{new_count}</b>\n"

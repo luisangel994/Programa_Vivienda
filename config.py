@@ -23,8 +23,12 @@ EVHA_BUSCADOR_URL = "https://www.evha.es/PLAN-VIVE/castellano/buscador_viv.php"
 EVHA_PROVINCE_CODE = os.getenv("EVHA_PROVINCE_CODE", "46").strip()
 EVHA_PROVINCE_NAME = os.getenv("EVHA_PROVINCE_NAME", "VALENCIA").strip().upper()
 
-# Modalidad: "venta" (solo Compra), "alquiler" (solo Alquiler), "todas" (ambas)
-EVHA_MODALIDAD = os.getenv("EVHA_MODALIDAD", "venta").strip().lower()
+# Modalidad para el catálogo (DB y report.html): "todas" (todas las promociones de la provincia),
+# "venta" (solo Compra) o "alquiler" (solo Alquiler)
+EVHA_MODALIDAD = os.getenv("EVHA_MODALIDAD", "todas").strip().lower()
+
+# Modalidad para alertas de Telegram: "venta" (solo Compra), "alquiler" o "todas"
+EVHA_NOTIFY_MODALIDAD = os.getenv("EVHA_NOTIFY_MODALIDAD", "venta").strip().lower()
 
 # Incluir promociones en fase de licitación (fase=SL) además de adjudicadas/construcción/terminadas
 EVHA_INCLUDE_LICITACION = os.getenv("EVHA_INCLUDE_LICITACION", "true").strip().lower() in (

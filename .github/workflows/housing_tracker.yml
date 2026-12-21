@@ -40,7 +40,8 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           EVHA_PROVINCE_CODE: '46'
           EVHA_PROVINCE_NAME: 'VALENCIA'
-          EVHA_MODALIDAD: 'venta'
+          EVHA_MODALIDAD: 'todas'
+          EVHA_NOTIFY_MODALIDAD: 'venta'
           EVHA_INCLUDE_LICITACION: 'true'
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event.schedule }}" = "0 7 * * *" ]; then
