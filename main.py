@@ -24,7 +24,7 @@ from database import (
 from fetchers.base import NoticeItem
 from fetchers.evha_plan_vive import EVhaPlanViveFetcher
 from filter_engine import FilterEngine
-from notifier import DASHBOARD_URL, TelegramNotifier
+from notifier import TelegramNotifier, get_dashboard_url
 
 # Forzar codificación UTF-8 en consolas Windows
 if hasattr(sys.stdout, "reconfigure"):
@@ -223,6 +223,7 @@ def main():
     parser.add_argument("--list", action="store_true", help="Listar promociones activas guardadas en la base de datos")
     parser.add_argument("--html", action="store_true", help="Generar informe HTML interactivo y abrirlo en el navegador")
     parser.add_argument("--notify-summary", action="store_true", help="Enviar un resumen de ejecución a Telegram")
+    parser.add_argument("--only-summary", action="store_true", help="Enviar solo el resumen actual de la DB a Telegram sin volver a rastrear")
     parser.add_argument("--no-notify", action="store_true", help="Actualizar la base de datos sin enviar alertas a Telegram")
 
     args = parser.parse_args()
@@ -245,12 +246,13 @@ def main():
             print("ERROR: Telegram no configurado. Revisa tu archivo .env (TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID).")
             sys.exit(1)
         print("Enviando mensaje de prueba a Telegram...")
+        dashboard_url = get_dashboard_url()
         test_msg = (
             f"<b>🤖 Prueba de Conexión: Bot EVha Plan VIVE (Valencia)</b>\n\n"
             f"¡El sistema de alertas está conectado y monitorizando exclusivamente el buscador oficial "
-            f"del Plan VIVE (Provincia de Valencia · Compra)!\n\n"
+            f"del Plan VIVE (Provincia de Valencia)!\n\n"
             f"🏛️ <a href='{EVHA_PLAN_VIVE_INDEX_URL}'>Buscador Oficial EVha Plan VIVE</a>\n"
-            f"🌐 <b><a href='{DASHBOARD_URL}'>VER CATÁLOGO DE VIVIENDAS (WEB HTML)</a></b>"
+            f"🌐 <b><a href='{dashboard_url}'>VER CATÁLOGO DE VIVIENDAS (WEB HTML)</a></b>"
         )
         if notifier.send_message(test_msg):
             print("¡Mensaje enviado con éxito! Revisa tu Telegram.")
@@ -273,6 +275,35 @@ def main():
             print(f"   Promotor: {n.get('promoter') or '-'} | URL: {n['url']}\n")
         return
 
+    def send_summary(new_count: int = 0, updated_count: int = 0):
+        active_notices = get_notices_full(limit=300, only_active=True)
+        total_active = len(active_notices)
+        sale_promos = [n for n in active_notices if int(n.get("sale_units") or 0) > 0]
+        open_count = sum(1 for n in active_notices if n.get("registration_status") == "INSCRIPCIÓN ABIERTA")
+        upcoming_count = sum(1 for n in active_notices if n.get("registration_status") == "PRÓXIMA APERTURA")
+        total_sale_units = sum(int(n.get("sale_units") or 0) for n in active_notices)
+        total_rental_units = sum(int(n.get("rental_units") or 0) for n in active_notices)
+        dashboard_url = get_dashboard_url()
+
+        notifier = TelegramNotifier()
+        summary_msg = (
+            f"<b>🤖 Monitor EVha Plan VIVE (Provincia de Valencia)</b>\n\n"
+            f"✅ Catálogo actualizado con éxito.\n"
+            f"📊 Promociones en catálogo: <b>{total_active}</b> ({len(sale_promos)} con venta)\n"
+            f"🏠 Viviendas: <b>{total_sale_units}</b> en venta · <b>{total_rental_units}</b> en alquiler\n"
+            f"🟢 Con inscripción abierta: <b>{open_count}</b>\n"
+            f"🟡 Próxima apertura anunciada: <b>{upcoming_count}</b>\n"
+            f"🚨 Nuevas promociones hoy: <b>{new_count}</b>\n"
+            f"🔔 Cambios de inscripción hoy: <b>{updated_count}</b>\n\n"
+            f"🏛️ <a href='{EVHA_PLAN_VIVE_INDEX_URL}'>Buscador Oficial EVha Plan VIVE</a>\n"
+            f"🌐 <b><a href='{dashboard_url}'>VER CATÁLOGO COMPLETO (WEB HTML)</a></b>"
+        )
+        notifier.send_message(summary_msg)
+
+    if args.only_summary:
+        send_summary(0, 0)
+        return
+
     if args.loop:
         logger.info(f"Modo bucle activado. Se ejecutará cada {LOOP_INTERVAL_SECONDS} segundos.")
         while True:
@@ -285,28 +316,7 @@ def main():
     else:
         new_count, updated_count = run_pipeline(send_notifications=not args.no_notify)
         if args.notify_summary and not args.no_notify:
-            active_notices = get_notices_full(limit=300, only_active=True)
-            total_active = len(active_notices)
-            sale_promos = [n for n in active_notices if int(n.get("sale_units") or 0) > 0]
-            open_count = sum(1 for n in active_notices if n.get("registration_status") == "INSCRIPCIÓN ABIERTA")
-            upcoming_count = sum(1 for n in active_notices if n.get("registration_status") == "PRÓXIMA APERTURA")
-            total_sale_units = sum(int(n.get("sale_units") or 0) for n in active_notices)
-            total_rental_units = sum(int(n.get("rental_units") or 0) for n in active_notices)
-
-            notifier = TelegramNotifier()
-            summary_msg = (
-                f"<b>🤖 Monitor EVha Plan VIVE (Provincia de Valencia)</b>\n\n"
-                f"✅ Rastreo ejecutado con éxito.\n"
-                f"📊 Promociones en catálogo: <b>{total_active}</b> ({len(sale_promos)} con venta)\n"
-                f"🏠 Viviendas: <b>{total_sale_units}</b> en venta · <b>{total_rental_units}</b> en alquiler\n"
-                f"🟢 Con inscripción abierta: <b>{open_count}</b>\n"
-                f"🟡 Próxima apertura anunciada: <b>{upcoming_count}</b>\n"
-                f"🚨 Nuevas promociones hoy: <b>{new_count}</b>\n"
-                f"🔔 Cambios de inscripción hoy: <b>{updated_count}</b>\n\n"
-                f"🏛️ <a href='{EVHA_PLAN_VIVE_INDEX_URL}'>Buscador Oficial EVha Plan VIVE</a>\n"
-                f"🌐 <b><a href='{DASHBOARD_URL}'>VER CATÁLOGO COMPLETO (WEB HTML)</a></b>"
-            )
-            notifier.send_message(summary_msg)
+            send_summary(new_count, updated_count)
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Ejecutar Monitor EVha Plan VIVE y Alertas por Telegram
+      - name: Ejecutar Monitor EVha Plan VIVE y Generar Catálogo HTML
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -44,11 +44,7 @@ jobs:
           EVHA_NOTIFY_MODALIDAD: 'venta'
           EVHA_INCLUDE_LICITACION: 'true'
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event.schedule }}" = "0 7 * * *" ]; then
-            python main.py --notify-summary
-          else
-            python main.py
-          fi
+          python main.py
           python export_html.py
 
       - name: Guardar Novedades y Base de Datos en el Repositorio
@@ -59,3 +55,12 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add housing.db report.html
           git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update EVha Plan VIVE DB and report.html [skip ci]" && git push)
+
+      - name: Enviar Resumen Diario por Telegram con Enlace Sin Caché
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 7 * * *'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          COMMIT_SHA=$(git rev-parse --short HEAD)
+          DASHBOARD_URL="https://raw.githack.com/luisangel994/Programa_Vivienda/${COMMIT_SHA}/report.html" python main.py --only-summary

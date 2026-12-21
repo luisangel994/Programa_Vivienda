@@ -1,13 +1,44 @@
 import html
 import logging
+import os
+import subprocess
 import requests
 
-from config import EVHA_PLAN_VIVE_INDEX_URL, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+from config import BASE_DIR, EVHA_PLAN_VIVE_INDEX_URL, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 from fetchers.base import NoticeItem
 
 logger = logging.getLogger(__name__)
 
-DASHBOARD_URL = "https://raw.githack.com/luisangel994/Programa_Vivienda/main/report.html"
+REPO_SLUG = "luisangel994/Programa_Vivienda"
+DEFAULT_DASHBOARD_URL = f"https://raw.githack.com/{REPO_SLUG}/main/report.html"
+
+
+def get_dashboard_url() -> str:
+    """
+    Devuelve la URL del catálogo HTML evitando la caché obsoleta de raw.githack.com/main
+    usando DASHBOARD_URL (si está definida) o el hash del commit actual en Git.
+    """
+    env_url = os.getenv("DASHBOARD_URL", "").strip()
+    if env_url:
+        return env_url
+
+    try:
+        sha = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=str(BASE_DIR),
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=3,
+        ).strip()
+        if sha:
+            return f"https://raw.githack.com/{REPO_SLUG}/{sha}/report.html"
+    except Exception:
+        pass
+
+    return DEFAULT_DASHBOARD_URL
+
+
+DASHBOARD_URL = DEFAULT_DASHBOARD_URL
 
 
 def _esc(text: str) -> str:
@@ -25,7 +56,7 @@ def _format_links_block(item: NoticeItem) -> str:
     if item.maps_url:
         links.append(f"🗺️ <a href='{_esc(item.maps_url)}'>Ver ubicación en mapa</a>")
     links.append(f"🏛️ <a href='{_esc(EVHA_PLAN_VIVE_INDEX_URL)}'>Buscador Oficial EVha Plan VIVE</a>")
-    links.append(f"📊 <a href='{_esc(DASHBOARD_URL)}'>Ver Catálogo HTML Completo</a>")
+    links.append(f"📊 <a href='{_esc(get_dashboard_url())}'>Ver Catálogo HTML Completo</a>")
     return "\n".join(links)
 
 
