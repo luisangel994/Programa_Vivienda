@@ -14,54 +14,23 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 # Configuración de Base de Datos
 DB_PATH = BASE_DIR / "housing.db"
 
-# Parámetros de Filtrado de Vivienda
+# Fuente Única: Buscador Oficial EVha Plan VIVE Comunitat Valenciana
+EVHA_PLAN_VIVE_INDEX_URL = "https://www.evha.es/PLAN-VIVE/castellano/index.php#buscador_viv"
+EVHA_BUSCADOR_URL = "https://www.evha.es/PLAN-VIVE/castellano/buscador_viv.php"
+
+# Filtros del Buscador EVha Plan VIVE
+# Códigos de provincia: "46" (VALENCIA), "03" (ALICANTE), "12" (CASTELLÓN), "" (Todas)
+EVHA_PROVINCE_CODE = os.getenv("EVHA_PROVINCE_CODE", "46").strip()
+EVHA_PROVINCE_NAME = os.getenv("EVHA_PROVINCE_NAME", "VALENCIA").strip().upper()
+
+# Modalidad: "venta" (solo Compra), "alquiler" (solo Alquiler), "todas" (ambas)
+EVHA_MODALIDAD = os.getenv("EVHA_MODALIDAD", "venta").strip().lower()
+
+# Incluir promociones en fase de licitación (fase=SL) además de adjudicadas/construcción/terminadas
+EVHA_INCLUDE_LICITACION = os.getenv("EVHA_INCLUDE_LICITACION", "true").strip().lower() in (
+    "1", "true", "yes", "si", "sí"
+)
+
+# Parámetros generales (conservados por compatibilidad con .env / GitHub Actions)
 MAX_PRICE_EUR = float(os.getenv("MAX_PRICE_EUR", 300000))
-
-# Lista blanca de municipios y zonas de interés (provincia de Valencia)
-TARGET_LOCATIONS = [
-    # Valencia Capital y distritos/barrios de expansión
-    "valencia", "valència", "malilla", "patraix", "quatre carreres", "benimaclet", 
-    "turianova", "nou moles", "moreras", "las moreras", "safranar",
-    
-    # L'Horta Sud
-    "torrent", "mislata", "quart de poblet", "alaquàs", "alaquas", "aldaia", 
-    "xirivella", "alfafar", "catarroja", "massanassa", "paiporta", "picanya", 
-    "sedaví", "sedavi", "benetússer", "benetusser", "silla",
-    
-    # L'Horta Nord y Camp de Túria
-    "paterna", "burjassot", "godella", "l'eliana", "eliana", "bétera", "betera", 
-    "sagunto", "sagunt", "puerto de sagunto", "moncada", "rocafort", "puçol", 
-    "pucol", "la pobla de vallbona", "riba-roja", "ribarroja", "alboraya"
-]
-
-# Palabras clave obligatorias (Match positivo: al menos una debe estar presente)
-POSITIVE_KEYWORDS = [
-    "vpo", "vpp", "vpc", "vivienda de protección", "vivienda protegida",
-    "proteccion oficial", "protección oficial", "régimen general", "regimen general",
-    "régimen concertado", "regimen concertado", "cooperativa de viviendas", "cooperativa",
-    "adjudicación de socios", "adjudicacion de socios", "plan vive", "plan viu",
-    "derecho de superficie", "enajenación de parcela", "enajenacion de parcela",
-    "licitación de suelo", "licitacion de suelo", "concurso de suelo", "cesión de parcela",
-    "obra nueva", "próxima promoción", "proxima promocion", "prelanzamiento", "preventa",
-    "residencial"
-]
-
-# Palabras clave excluyentes (Blacklist: descarta noticias institucionales o no relevantes)
-NEGATIVE_KEYWORDS = [
-    "alquiler únicamente", "alquiler unico", "alquiler únicamente",
-    "subasta judicial", "suelo industrial", "terreno industrial", 
-    "local comercial", "nave industrial", "oficina",
-    "unifamiliar aislado", "chalet independiente",
-    "plaza de garaje únicamente", "trastero únicamente",
-    
-    # Filtros de exclusión de noticias institucionales / políticas no inmobiliarias
-    "protección de datos", "proteccion de datos", "normativa jurídica",
-    "guía vecindad", "guia vecindad", "servicios a cooperativas",
-    "visita las obras", "visita la evha", "demolición", "demolicion",
-    "violencia de género", "comunidad energética", "compromiso de poner",
-    "nombra presidente", "convivencia en", "ratifica la adquisición",
-    "aplaza el pago", "nuevo espacio de atención"
-]
-
-# Intervalo por defecto para modo bucle (en segundos, ej: 4 horas = 14400s)
 LOOP_INTERVAL_SECONDS = int(os.getenv("CHECK_INTERVAL_SECONDS", 14400))

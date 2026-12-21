@@ -1,10 +1,15 @@
-name: Valencia Housing Tracker Auto-Run
+name: EVha Plan VIVE Housing Tracker Auto-Run
 
 on:
   schedule:
-    # Programado a las 07:00 UTC (09:00 AM España) y a las 08:00 UTC (10:00 AM España)
+    # 07:00 UTC (08:00 España invierno / 09:00 verano) -> rastreo + resumen diario
     - cron: '0 7 * * *'
-    - cron: '0 8 * * *'
+    # 08:05 UTC (09:05 España invierno / 10:05 verano) -> justo tras aperturas a las 09:00 h
+    - cron: '5 8 * * *'
+    # 11:00 UTC (12:00 España invierno / 13:00 verano) -> comprobación mediodía
+    - cron: '0 11 * * *'
+    # 16:00 UTC (17:00 España invierno / 18:00 verano) -> comprobación tarde
+    - cron: '0 16 * * *'
   workflow_dispatch: # Permite ejecutarlo manualmente con un clic desde GitHub
 
 permissions:
@@ -29,13 +34,20 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Ejecutar Rastreador de Vivienda y Alertas por Telegram
+      - name: Ejecutar Monitor EVha Plan VIVE y Alertas por Telegram
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          MAX_PRICE_EUR: ${{ secrets.MAX_PRICE_EUR || '300000' }}
+          EVHA_PROVINCE_CODE: '46'
+          EVHA_PROVINCE_NAME: 'VALENCIA'
+          EVHA_MODALIDAD: 'venta'
+          EVHA_INCLUDE_LICITACION: 'true'
         run: |
-          python main.py --notify-summary
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.event.schedule }}" = "0 7 * * *" ]; then
+            python main.py --notify-summary
+          else
+            python main.py
+          fi
           python export_html.py
 
       - name: Guardar Novedades y Base de Datos en el Repositorio
@@ -45,4 +57,4 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add housing.db report.html
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update housing DB and report.html [skip ci]" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update EVha Plan VIVE DB and report.html [skip ci]" && git push)

@@ -3,21 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Promociones de Vivienda en Valencia (VPO / Obra Nueva)</title>
+    <title>Plan VIVE EVha · Promociones en Valencia (Compra (Venta))</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --bg: #f8fafc;
+            --bg: #f1f5f9;
             --card-bg: #ffffff;
             --border-light: #e2e8f0;
-            --badge-sale: #7c3aed; /* Púrpura EN VENTA */
-            --badge-const: #d97706; /* Dorado INICIO CONSTRUCCIÓN */
-            --badge-coop: #2563eb;  /* Azul COOPERATIVA */
-            --badge-land: #059669;  /* Verde LICITACIÓN SUELO */
-            --badge-delivery: #4f46e5; /* Índigo ENTREGA DE VIVIENDAS */
+            --badge-open: #16a34a;
+            --badge-upcoming: #d97706;
+            --badge-closed: #dc2626;
+            --badge-const: #2563eb;
+            --badge-adj: #7c3aed;
+            --badge-lic: #0f766e;
+            --badge-term: #4f46e5;
         }
 
         * {
@@ -30,52 +32,101 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg);
             color: var(--text-main);
-            padding: 30px 20px;
+            padding: 28px 18px;
         }
 
         .container {
-            max-width: 1240px;
+            max-width: 1280px;
             margin: 0 auto;
         }
 
-        /* Header Principal */
         .header-box {
             background: white;
             border-radius: 20px;
-            padding: 24px 30px;
-            margin-bottom: 25px;
+            padding: 26px 30px;
+            margin-bottom: 22px;
             border: 1px solid var(--border-light);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
         }
 
         .top-nav {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             flex-wrap: wrap;
-            gap: 15px;
+            gap: 16px;
             margin-bottom: 20px;
         }
 
         .main-title {
-            font-size: 1.7rem;
+            font-size: 1.65rem;
             font-weight: 800;
             color: var(--text-main);
         }
 
         .main-subtitle {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             color: var(--text-muted);
-            margin-top: 4px;
+            margin-top: 6px;
         }
 
-        /* Barra de Filtros y Ordenación */
+        .official-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 11px 18px;
+            border-radius: 12px;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .official-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stat-pill {
+            background: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 12px 16px;
+        }
+
+        .stat-value {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .stat-value.green { color: var(--badge-open); }
+        .stat-value.amber { color: var(--badge-upcoming); }
+        .stat-value.blue { color: var(--primary); }
+
+        .stat-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-top: 2px;
+        }
+
         .filters-toolbar {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-            padding-top: 15px;
+            gap: 14px;
+            padding-top: 16px;
             border-top: 1px solid var(--border-light);
         }
 
@@ -86,11 +137,11 @@
         }
 
         .filter-label {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
 
         .select-control, .input-control {
@@ -101,17 +152,21 @@
             color: var(--text-main);
             background: white;
             outline: none;
-            transition: all 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .select-control:focus, .input-control:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
         }
 
-        /* Counter Bar */
         .counter-bar {
-            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
             font-size: 0.9rem;
             color: var(--text-muted);
             font-weight: 600;
@@ -122,35 +177,32 @@
             font-weight: 800;
         }
 
-        /* Grid Layout de Tarjetas */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-            gap: 30px;
+            grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
+            gap: 24px;
         }
 
-        /* Tarjeta */
         .card {
             background: var(--card-bg);
-            border-radius: 20px;
+            border-radius: 18px;
             overflow: hidden;
             border: 1px solid var(--border-light);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
         }
 
         .card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.09);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
         }
 
         .card-image-wrap {
             position: relative;
             width: 100%;
-            height: 220px;
+            height: 210px;
             overflow: hidden;
             background-color: #cbd5e1;
         }
@@ -159,391 +211,956 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.4s ease;
+            transition: transform 0.35s ease;
         }
 
         .card:hover .card-image-wrap img {
-            transform: scale(1.04);
+            transform: scale(1.03);
         }
 
         .badge-status {
             position: absolute;
-            top: 14px;
-            left: 14px;
-            padding: 6px 14px;
+            top: 12px;
+            left: 12px;
+            padding: 6px 12px;
             border-radius: 20px;
             font-size: 0.72rem;
             font-weight: 800;
             color: white;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            letter-spacing: 0.4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
         }
 
-        .badge-sale { background-color: var(--badge-sale); }
+        .badge-open { background-color: var(--badge-open); }
+        .badge-upcoming { background-color: var(--badge-upcoming); }
+        .badge-closed { background-color: var(--badge-closed); }
         .badge-const { background-color: var(--badge-const); }
-        .badge-coop { background-color: var(--badge-coop); }
-        .badge-land { background-color: var(--badge-land); }
-        .badge-delivery { background-color: var(--badge-delivery); }
+        .badge-adj { background-color: var(--badge-adj); }
+        .badge-lic { background-color: var(--badge-lic); }
+        .badge-term { background-color: var(--badge-term); }
 
-        .media-badge {
+        .phase-tag {
             position: absolute;
-            bottom: 12px;
-            right: 12px;
-            background: rgba(0, 0, 0, 0.65);
+            bottom: 10px;
+            right: 10px;
+            background: rgba(15, 23, 42, 0.78);
             backdrop-filter: blur(4px);
             color: white;
-            font-size: 0.78rem;
-            font-weight: 600;
+            font-size: 0.72rem;
+            font-weight: 700;
             padding: 4px 10px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
+            border-radius: 12px;
+            text-transform: uppercase;
         }
 
         .card-body {
-            padding: 20px 24px;
+            padding: 18px 20px;
             flex-grow: 1;
             display: flex;
             flex-direction: column;
+            gap: 8px;
         }
 
-        .units-count {
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 4px;
+        .top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .location-tag {
             font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .exp-code {
+            font-size: 0.74rem;
             font-weight: 700;
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            margin-bottom: 8px;
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 8px;
         }
 
         .card-title {
-            font-size: 1.2rem;
+            font-size: 1.08rem;
             font-weight: 800;
             color: var(--text-main);
             line-height: 1.35;
-            margin-bottom: 14px;
-            text-transform: uppercase;
         }
 
-        .price-text {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 16px;
-        }
-
-        .features-box {
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            padding: 12px 14px;
-            background-color: #fafafa;
-            margin-top: auto;
-        }
-
-        .type-pill {
-            display: inline-block;
-            border: 1px solid #bfdbfe;
-            background-color: #eff6ff;
-            color: #1d4ed8;
-            font-size: 0.7rem;
-            font-weight: 800;
-            padding: 3px 10px;
-            border-radius: 12px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-
-        .features-row {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            font-size: 0.88rem;
+        .promoter-line {
+            font-size: 0.84rem;
             color: #475569;
             font-weight: 600;
         }
 
-        .feature-item {
+        .units-box {
             display: flex;
-            align-items: center;
-            gap: 6px;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .unit-chip {
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+
+        .unit-sale {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .unit-rent {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .reg-banner {
+            margin-top: auto;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .reg-banner.open {
+            background: #dcfce7;
+            color: #14532d;
+            border: 1px solid #86efac;
+        }
+
+        .reg-banner.upcoming {
+            background: #fef3c7;
+            color: #78350f;
+            border: 1px solid #fcd34d;
+        }
+
+        .reg-banner.closed {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border: 1px solid #fca5a5;
+        }
+
+        .reg-banner.none {
+            background: #f8fafc;
+            color: #64748b;
+            border: 1px dashed #cbd5e1;
+            font-weight: 600;
         }
 
         .card-footer {
-            padding: 16px 24px 22px 24px;
-            text-align: center;
-            background: white;
+            padding: 14px 20px 18px 20px;
+            border-top: 1px solid var(--border-light);
+            background: #fafafa;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
-        .btn-action {
-            color: var(--primary);
-            font-weight: 700;
-            font-size: 0.98rem;
-            text-decoration: none;
+        .btn-pill {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            transition: gap 0.2s, color 0.2s;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: opacity 0.2s, transform 0.15s;
         }
 
-        .btn-action:hover {
-            color: var(--primary-hover);
-            gap: 12px;
+        .btn-pill:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-cta {
+            background: var(--badge-open);
+            color: white;
+            flex: 1 1 100%;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text-main);
+            border: 1px solid #cbd5e1;
+            flex: 1 1 auto;
         }
 
         footer {
             text-align: center;
-            margin-top: 50px;
+            margin-top: 40px;
             color: var(--text-muted);
-            font-size: 0.85rem;
+            font-size: 0.84rem;
         }
     </style>
 </head>
 <body>
-
 <div class="container">
     <div class="header-box">
         <div class="top-nav">
             <div>
-                <h1 class="main-title">🏢 Promociones Valencia & Área Metropolitana</h1>
-                <div class="main-subtitle">Filtro de VPO / VPP y Obra Nueva hasta 300,000 €</div>
+                <h1 class="main-title">🏛️ Plan VIVE EVha · Valencia (Compra (Venta))</h1>
+                <div class="main-subtitle">
+                    Monitor exclusivo del Buscador Oficial de Viviendas de Protección Pública (EVha / Generalitat Valenciana)
+                </div>
+            </div>
+            <a href="https://www.evha.es/PLAN-VIVE/castellano/index.php#buscador_viv" target="_blank" rel="noopener noreferrer" class="official-btn">
+                🌐 Abrir Buscador Oficial EVha &rarr;
+            </a>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-pill">
+                <div class="stat-value blue">18</div>
+                <div class="stat-label">Promociones activas</div>
+            </div>
+            <div class="stat-pill">
+                <div class="stat-value">1145</div>
+                <div class="stat-label">Viviendas en venta</div>
+            </div>
+            <div class="stat-pill">
+                <div class="stat-value green">1</div>
+                <div class="stat-label">Inscripción abierta</div>
+            </div>
+            <div class="stat-pill">
+                <div class="stat-value amber">3</div>
+                <div class="stat-label">Próxima apertura</div>
             </div>
         </div>
 
         <div class="filters-toolbar">
             <div class="filter-group">
-                <label class="filter-label">🔍 Buscar Texto</label>
-                <input type="text" id="searchInput" class="input-control" onkeyup="applyFiltersAndSort()" placeholder="Municipio, barrio o promotora...">
+                <label class="filter-label">🔍 Buscar promoción</label>
+                <input type="text" id="searchInput" class="input-control" onkeyup="applyFiltersAndSort()" placeholder="Municipio, calle, promotor o expediente...">
             </div>
 
             <div class="filter-group">
-                <label class="filter-label">🏷️ Estado de la Promoción</label>
-                <select id="statusFilter" class="select-control" onchange="applyFiltersAndSort()">
+                <label class="filter-label">📝 Estado de inscripción</label>
+                <select id="regFilter" class="select-control" onchange="applyFiltersAndSort()">
                     <option value="all">Todos los estados</option>
-                    <option value="entrega">🔑 Entrega de viviendas</option>
-                    <option value="construccion">🏗️ Inicio de construcción</option>
-                    <option value="venta">🏷️ En venta</option>
-                    <option value="cooperativa">🤝 Cooperativa</option>
-                    <option value="licitacion">📜 Licitación / Oficial GVA</option>
+                    <option value="abierta">🟢 Inscripción abierta</option>
+                    <option value="proxima">🟡 Próxima apertura</option>
+                    <option value="sin_plazo">⚪ Sin plazo publicado</option>
+                    <option value="cerrado">🔴 Plazo cerrado</option>
                 </select>
             </div>
 
             <div class="filter-group">
-                <label class="filter-label">🏢 Tipo de Fuente</label>
-                <select id="sourceFilter" class="select-control" onchange="applyFiltersAndSort()">
-                    <option value="all">Todas las fuentes</option>
-                    <option value="promotora">🏢 Promotoras (Metrovacesa, Olivares...)</option>
-                    <option value="cooperativa">🤝 Cooperativas (SFI, Prygesa...)</option>
-                    <option value="oficial">🏛️ Oficial GVA / EVha / PLACSP</option>
+                <label class="filter-label">🏗️ Fase de la promoción</label>
+                <select id="phaseFilter" class="select-control" onchange="applyFiltersAndSort()">
+                    <option value="all">Todas las fases</option>
+                    <option value="construccion">🏗️ En construcción</option>
+                    <option value="adjudicada">📋 Adjudicada</option>
+                    <option value="licitacion">📜 En licitación</option>
+                    <option value="terminada">🔑 Terminada</option>
                 </select>
             </div>
 
             <div class="filter-group">
-                <label class="filter-label">↕️ Ordenar Publicaciones</label>
+                <label class="filter-label">↕️ Ordenar por</label>
                 <select id="sortOrder" class="select-control" onchange="applyFiltersAndSort()">
+                    <option value="priority">⭐ Prioridad de inscripción</option>
+                    <option value="units-desc">🏠 Más viviendas en venta</option>
+                    <option value="loc-asc">📍 Municipio (A - Z)</option>
                     <option value="date-desc">🕒 Más recientes primero</option>
-                    <option value="date-asc">⏳ Más antiguas primero</option>
-                    <option value="price-asc">💰 Precio: menor a mayor</option>
-                    <option value="price-desc">💰 Precio: mayor a menor</option>
                 </select>
             </div>
         </div>
     </div>
 
     <div class="counter-bar">
-        Mostrando <span id="visibleCount">3</span> de <span id="totalCount">3</span> oportunidades encontradas
+        <div>Mostrando <span id="visibleCount">18</span> de <span id="totalCount">18</span> promociones en Valencia</div>
+        <div>Última actualización: 21/12/2026 19:24</div>
     </div>
 
     <div class="grid" id="cardsGrid">
 
-        <div class="card" 
-             data-index="0"
-             data-date="2026-12-17 14:01:37.178282" 
-             data-price="0.0" 
-             data-status="licitación suelo" 
-             data-source-category="oficial"
-             data-search="susana camarero destaca el avance del plan vive en la ciudad de valència con el inicio de  evha / plan vive valencia capital">
+        <div class="card"
+             data-priority="1"
+             data-units="58"
+             data-loc="sagunto (valencia)"
+             data-date="2026-12-21 19:24:46.190477"
+             data-reg="abierta"
+             data-phase="adjudicada"
+             data-search="sagunto — cl pavia 7 sagunto (valencia) fomento valenciano de vivienda, s.l. v-ecsa-25/00010 adjudicada inscripción abierta inscríbete en la web del promotor (solo venta) — desde 30 de noviembre de 2026 a las 09:00 h">
             <div class="card-image-wrap">
-                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80" alt="SUSANA CAMARERO DESTACA EL AVANCE DEL PLAN VIVE EN LA CIUDAD DE VALÈNCIA CON EL INICIO DE " loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
-                <div class="badge-status badge-land">
-                    <span>📜</span> LICITACIÓN SUELO
-                </div>
-                <div class="media-badge">
-                    <span>▶</span> Video / Galería
-                </div>
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500010.jpg" alt="SAGUNTO — CL PAVIA 7" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-open">🟢 INSCRIPCIÓN ABIERTA</div>
+                <div class="phase-tag">ADJUDICADA</div>
             </div>
 
             <div class="card-body">
-                <div class="units-count">Parcela / Licitación</div>
-                <div class="location-tag">📍 VALENCIA CAPITAL</div>
-                <h3 class="card-title">SUSANA CAMARERO DESTACA EL AVANCE DEL PLAN VIVE EN LA CIUDAD DE VALÈNCIA CON EL INICIO DE </h3>
-                
-                <div class="price-text">Consultar precio</div>
+                <div class="top-meta">
+                    <span class="location-tag">📍 SAGUNTO (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00010</span>
+                </div>
+                <h3 class="card-title">SAGUNTO — CL PAVIA 7</h3>
+                <div class="promoter-line">🏢 FOMENTO VALENCIANO DE VIVIENDA, S.L.</div>
 
-                <div class="features-box">
-                    <span class="type-pill">PLURIFAMILIAR / VPO</span>
-                    <div class="features-row">
-                        <div class="feature-item">
-                            <span>🛏️</span> Plurifamiliar VPO
-                        </div>
-                        <div class="feature-item">
-                            <span>📐</span> Suelo Residencial
-                        </div>
-                    </div>
-                    <!-- Detalles adicionales de la parcela, calle o concurso -->
-                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 8px; font-weight: 600; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-                        Detalles: Licitación de Suelo Residencial / VPO
-                    </div>
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 58 en VENTA</span><span class="unit-chip unit-rent">🔑 11 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner open">
+                    🟢 Inscríbete en la web del promotor (SOLO VENTA) — desde 30 de noviembre de 2026 a las 09:00 h
                 </div>
             </div>
 
             <div class="card-footer">
-                <a href="https://www.evha.es/portal/castellano/prensa-noticia.php?id=1407" target="_blank" class="btn-action">
-                    Ver promoción <span>&rarr;</span>
-                </a>
+                <a href="https://atica-sagunto.com/" target="_blank" rel="noopener noreferrer" class="btn-pill btn-cta">📝 Inscríbete ahora &rarr;</a><a href="https://www.evha.es/PLAN-VIVE/assets/pdfs/promociones/V-ECSA-2500010.pdf" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">📄 Ver PDF / Anuncio</a><a href="https://www.google.com/maps?q=39.659292,-0.227886" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
             </div>
         </div>
 
-        <div class="card" 
-             data-index="1"
-             data-date="2026-12-09 22:11:18.484845" 
-             data-price="0.0" 
-             data-status="licitación suelo" 
-             data-source-category="oficial"
-             data-search="la generalitat da inicio al proceso para construir cerca de 40 vpp industrializadas en alq evha / plan vive camp de túria / riba-roja">
+        <div class="card"
+             data-priority="2"
+             data-units="28"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:24:46.158419"
+             data-reg="proxima"
+             data-phase="construccion"
+             data-search="valencia/valència — calle joan castaño caparros 3 valencia/valència (valencia) albaluz patrimonio sl v-ppvp-26/00029 en construcción próxima apertura apertura de inscripciones — desde 24 de diciembre de 2026 a las 09:00 h">
             <div class="card-image-wrap">
-                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80" alt="LA GENERALITAT DA INICIO AL PROCESO PARA CONSTRUIR CERCA DE 40 VPP INDUSTRIALIZADAS EN ALQ" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
-                <div class="badge-status badge-land">
-                    <span>📜</span> LICITACIÓN SUELO
-                </div>
-                <div class="media-badge">
-                    <span>▶</span> Video / Galería
-                </div>
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500014.jpg" alt="VALENCIA/VALÈNCIA — CALLE JOAN CASTAÑO CAPARROS 3" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-upcoming">🟡 PRÓXIMA APERTURA</div>
+                <div class="phase-tag">EN CONSTRUCCIÓN</div>
             </div>
 
             <div class="card-body">
-                <div class="units-count">Parcela / Licitación</div>
-                <div class="location-tag">📍 CAMP DE TÚRIA / RIBA-ROJA</div>
-                <h3 class="card-title">LA GENERALITAT DA INICIO AL PROCESO PARA CONSTRUIR CERCA DE 40 VPP INDUSTRIALIZADAS EN ALQ</h3>
-                
-                <div class="price-text">Consultar precio</div>
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00029</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CALLE JOAN CASTAÑO CAPARROS 3</h3>
+                <div class="promoter-line">🏢 ALBALUZ PATRIMONIO SL</div>
 
-                <div class="features-box">
-                    <span class="type-pill">PLURIFAMILIAR / VPO</span>
-                    <div class="features-row">
-                        <div class="feature-item">
-                            <span>🛏️</span> Plurifamiliar VPO
-                        </div>
-                        <div class="feature-item">
-                            <span>📐</span> Suelo Residencial
-                        </div>
-                    </div>
-                    <!-- Detalles adicionales de la parcela, calle o concurso -->
-                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 8px; font-weight: 600; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-                        Detalles: Licitación de Suelo Residencial / VPO
-                    </div>
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 28 en VENTA</span><span class="unit-chip unit-rent">🔑 4 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner upcoming">
+                    🟡 APERTURA DE INSCRIPCIONES — desde 24 de diciembre de 2026 a las 09:00 h
                 </div>
             </div>
 
             <div class="card-footer">
-                <a href="https://www.evha.es/portal/castellano/prensa-noticia.php?id=1399" target="_blank" class="btn-action">
-                    Ver promoción <span>&rarr;</span>
-                </a>
+                <a href="https://www.evha.es/PLAN-VIVE/assets/pdfs/anuncios/V-PPVP-2600029.pdf" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">📄 Ver PDF / Anuncio</a><a href="https://www.google.com/maps?q=39.443795,-0.334677" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
             </div>
         </div>
 
-        <div class="card" 
-             data-index="2"
-             data-date="2026-12-07 20:36:03.725079" 
-             data-price="0.0" 
-             data-status="licitación suelo" 
-             data-source-category="oficial"
-             data-search="camarero resalta el avance del plan vive con la licitación de más de 120 viviendas en alic evha / plan vive l'horta sud / manises">
+        <div class="card"
+             data-priority="2"
+             data-units="26"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:24:46.154089"
+             data-reg="proxima"
+             data-phase="construccion"
+             data-search="valencia/valència — calle joan castaño caparros 1 valencia/valència (valencia) albaluz patrimonio sl v-ppvp-26/00028 en construcción próxima apertura apertura de inscripciones — desde 24 de diciembre de 2026 a las 09:00 h">
             <div class="card-image-wrap">
-                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80" alt="CAMARERO RESALTA EL AVANCE DEL PLAN VIVE CON LA LICITACIÓN DE MÁS DE 120 VIVIENDAS EN ALIC" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
-                <div class="badge-status badge-land">
-                    <span>📜</span> LICITACIÓN SUELO
-                </div>
-                <div class="media-badge">
-                    <span>▶</span> Video / Galería
-                </div>
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500013.jpg" alt="VALENCIA/VALÈNCIA — CALLE JOAN CASTAÑO CAPARROS 1" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-upcoming">🟡 PRÓXIMA APERTURA</div>
+                <div class="phase-tag">EN CONSTRUCCIÓN</div>
             </div>
 
             <div class="card-body">
-                <div class="units-count">Parcela / Licitación</div>
-                <div class="location-tag">📍 L'HORTA SUD / MANISES</div>
-                <h3 class="card-title">CAMARERO RESALTA EL AVANCE DEL PLAN VIVE CON LA LICITACIÓN DE MÁS DE 120 VIVIENDAS EN ALIC</h3>
-                
-                <div class="price-text">Consultar precio</div>
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00028</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CALLE JOAN CASTAÑO CAPARROS 1</h3>
+                <div class="promoter-line">🏢 ALBALUZ PATRIMONIO SL</div>
 
-                <div class="features-box">
-                    <span class="type-pill">PLURIFAMILIAR / VPO</span>
-                    <div class="features-row">
-                        <div class="feature-item">
-                            <span>🛏️</span> Plurifamiliar VPO
-                        </div>
-                        <div class="feature-item">
-                            <span>📐</span> Suelo Residencial
-                        </div>
-                    </div>
-                    <!-- Detalles adicionales de la parcela, calle o concurso -->
-                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 8px; font-weight: 600; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-                        Detalles: Licitación de Suelo Residencial / VPO
-                    </div>
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 26 en VENTA</span><span class="unit-chip unit-rent">🔑 4 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner upcoming">
+                    🟡 APERTURA DE INSCRIPCIONES — desde 24 de diciembre de 2026 a las 09:00 h
                 </div>
             </div>
 
             <div class="card-footer">
-                <a href="https://www.evha.es/portal/castellano/prensa-noticia.php?id=1396" target="_blank" class="btn-action">
-                    Ver promoción <span>&rarr;</span>
-                </a>
+                <a href="https://www.evha.es/PLAN-VIVE/assets/pdfs/anuncios/V-PPVP-2600028.pdf" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">📄 Ver PDF / Anuncio</a><a href="https://www.google.com/maps?q=39.443859,-0.335432" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="2"
+             data-units="13"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:24:46.163083"
+             data-reg="proxima"
+             data-phase="construccion"
+             data-search="valencia/valència — camino canal 21 valencia/valència (valencia) albaluz patrimonio sl v-ppvp-26/00027 en construcción próxima apertura apertura de inscripciones — desde 24 de diciembre de 2026 a las 09:00 h">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500012.jpg" alt="VALENCIA/VALÈNCIA — CAMINO CANAL 21" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-upcoming">🟡 PRÓXIMA APERTURA</div>
+                <div class="phase-tag">EN CONSTRUCCIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00027</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CAMINO CANAL 21</h3>
+                <div class="promoter-line">🏢 ALBALUZ PATRIMONIO SL</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 13 en VENTA</span><span class="unit-chip unit-rent">🔑 2 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner upcoming">
+                    🟡 APERTURA DE INSCRIPCIONES — desde 24 de diciembre de 2026 a las 09:00 h
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.evha.es/PLAN-VIVE/assets/pdfs/anuncios/V-PPVP-2600027.pdf" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">📄 Ver PDF / Anuncio</a><a href="https://www.google.com/maps?q=39.442851,-0.334992" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="145"
+             data-loc="sagunto (valencia)"
+             data-date="2026-12-21 19:24:46.212557"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="sagunto — av barraquero, del 12 sagunto (valencia) pendiente de adjudicación (en licitación) v-ecsa-25/00009 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="SAGUNTO — AV BARRAQUERO, DEL 12" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 SAGUNTO (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00009</span>
+                </div>
+                <h3 class="card-title">SAGUNTO — AV BARRAQUERO, DEL 12</h3>
+                <div class="promoter-line">🏢 Pendiente de adjudicación (En licitación)</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 145 en VENTA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.675826,-0.260604" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="120"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:24:46.226111"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="valencia/valència — cl pai la torre 4 valencia/valència (valencia) pendiente de adjudicación (en licitación) v-ecsa-25/00049 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500049.jpg" alt="VALENCIA/VALÈNCIA — CL PAI LA TORRE 4" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00049</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL PAI LA TORRE 4</h3>
+                <div class="promoter-line">🏢 Pendiente de adjudicación (En licitación)</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 120 en VENTA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.434229,-0.394361" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="120"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:24:46.221998"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="valencia/valència — cl pai la torre 14 valencia/valència (valencia) pendiente de adjudicación (en licitación) v-ecsa-25/00050 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500050.jpg" alt="VALENCIA/VALÈNCIA — CL PAI LA TORRE 14" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00050</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL PAI LA TORRE 14</h3>
+                <div class="promoter-line">🏢 Pendiente de adjudicación (En licitación)</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 120 en VENTA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.431131,-0.397879" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="120"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:24:46.217668"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="valencia/valència — cl pai la torre 1 valencia/valència (valencia) pendiente de adjudicación (en licitación) v-ecsa-25/00048 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500048.jpg" alt="VALENCIA/VALÈNCIA — CL PAI LA TORRE 1" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00048</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL PAI LA TORRE 1</h3>
+                <div class="promoter-line">🏢 Pendiente de adjudicación (En licitación)</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 120 en VENTA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.436244,-0.396869" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="102"
+             data-loc="el puig de santa maria (valencia)"
+             data-date="2026-12-21 19:24:46.168476"
+             data-reg="sin_plazo"
+             data-phase="adjudicada"
+             data-search="el puig de santa maria — cl rodriguez de trujillo y m 3 p-2.3 el puig de santa maria (valencia) at espacios sl v-ecsa-24/00024 adjudicada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2400024.jpg" alt="EL PUIG DE SANTA MARIA — CL RODRIGUEZ DE TRUJILLO Y M 3 P-2.3" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
+                <div class="phase-tag">ADJUDICADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 EL PUIG DE SANTA MARIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-24/00024</span>
+                </div>
+                <h3 class="card-title">EL PUIG DE SANTA MARIA — CL RODRIGUEZ DE TRUJILLO Y M 3 P-2.3</h3>
+                <div class="promoter-line">🏢 AT ESPACIOS SL</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 102 en VENTA</span><span class="unit-chip unit-rent">🔑 30 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.594531,-0.306717" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="73"
+             data-loc="el puig de santa maria (valencia)"
+             data-date="2026-12-21 19:24:46.172683"
+             data-reg="sin_plazo"
+             data-phase="adjudicada"
+             data-search="el puig de santa maria — cl max aub 2 p-2.4 el puig de santa maria (valencia) crossmar castellon 44 sl v-ecsa-25/00008 adjudicada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500008.jpg" alt="EL PUIG DE SANTA MARIA — CL MAX AUB 2 P-2.4" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
+                <div class="phase-tag">ADJUDICADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 EL PUIG DE SANTA MARIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00008</span>
+                </div>
+                <h3 class="card-title">EL PUIG DE SANTA MARIA — CL MAX AUB 2 P-2.4</h3>
+                <div class="promoter-line">🏢 CROSSMAR CASTELLON 44 SL</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 73 en VENTA</span><span class="unit-chip unit-rent">🔑 26 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.595909,-0.30666" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="70"
+             data-loc="gandia (valencia)"
+             data-date="2026-12-21 19:24:46.199128"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="gandia — cl monduver 58 gandia (valencia) pendiente de adjudicación (en licitación) v-ecsa-25/00047 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="GANDIA — CL MONDUVER 58" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 GANDIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00047</span>
+                </div>
+                <h3 class="card-title">GANDIA — CL MONDUVER 58</h3>
+                <div class="promoter-line">🏢 Pendiente de adjudicación (En licitación)</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 70 en VENTA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=38.974226,-0.185875" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="65"
+             data-loc="gandia (valencia)"
+             data-date="2026-12-21 19:24:46.181221"
+             data-reg="sin_plazo"
+             data-phase="adjudicada"
+             data-search="gandia — cl projecte d 1 gandia (valencia) cano moreno antonio v-ecsa-25/00046 adjudicada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500046.jpg" alt="GANDIA — CL PROJECTE D 1" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
+                <div class="phase-tag">ADJUDICADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 GANDIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00046</span>
+                </div>
+                <h3 class="card-title">GANDIA — CL PROJECTE D 1</h3>
+                <div class="promoter-line">🏢 CANO MORENO ANTONIO</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 65 en VENTA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=38.975681,-0.184878" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="62"
+             data-loc="el puig de santa maria (valencia)"
+             data-date="2026-12-21 19:24:46.176875"
+             data-reg="sin_plazo"
+             data-phase="adjudicada"
+             data-search="el puig de santa maria — cl max aub 4 p-2.2 el puig de santa maria (valencia) fomento vivienda asequible sl v-ecsa-24/00023 adjudicada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2400023.jpg" alt="EL PUIG DE SANTA MARIA — CL MAX AUB 4 P-2.2" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
+                <div class="phase-tag">ADJUDICADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 EL PUIG DE SANTA MARIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-24/00023</span>
+                </div>
+                <h3 class="card-title">EL PUIG DE SANTA MARIA — CL MAX AUB 4 P-2.2</h3>
+                <div class="promoter-line">🏢 FOMENTO VIVIENDA ASEQUIBLE SL</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 62 en VENTA</span><span class="unit-chip unit-rent">🔑 16 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.595706,-0.306042" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="62"
+             data-loc="pobla de vallbona, la (valencia)"
+             data-date="2026-12-21 19:24:46.208422"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="pobla de vallbona, la — cl verge del lledo 5 pobla de vallbona, la (valencia) pendiente de adjudicación (en licitación) v-ecsa-24/00006 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="POBLA DE VALLBONA, LA — CL VERGE DEL LLEDO 5" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 POBLA DE VALLBONA, LA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-24/00006</span>
+                </div>
+                <h3 class="card-title">POBLA DE VALLBONA, LA — CL VERGE DEL LLEDO 5</h3>
+                <div class="promoter-line">🏢 Pendiente de adjudicación (En licitación)</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 62 en VENTA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.593215,-0.543407" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="37"
+             data-loc="gandia (valencia)"
+             data-date="2026-12-21 19:24:46.149052"
+             data-reg="sin_plazo"
+             data-phase="construccion"
+             data-search="gandia — c/ pare faus 1 gandia (valencia) residencial habitat gandía slu v-ppvp-26/00019 en construcción sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500015.jpg" alt="GANDIA — C/ PARE FAUS 1" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-const">🏗️ EN CONSTRUCCIÓN</div>
+                <div class="phase-tag">EN CONSTRUCCIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 GANDIA (VALENCIA)</span>
+                    <span class="exp-code">#V-PPVP-26/00019</span>
+                </div>
+                <h3 class="card-title">GANDIA — C/ PARE FAUS 1</h3>
+                <div class="promoter-line">🏢 RESIDENCIAL HABITAT GANDÍA SLU</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 37 en VENTA</span><span class="unit-chip unit-rent">🔑 5 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=38.975431,-0.185282" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="21"
+             data-loc="valencia/valència (valencia)"
+             data-date="2026-12-21 19:24:46.194637"
+             data-reg="sin_plazo"
+             data-phase="adjudicada"
+             data-search="valencia/valència — cl ue a4.2 cuart. ingenieros 3 p3(c) valencia/valència (valencia) mas del rosari promotora de viviendas protegidas, s.l. v-ecsa-25/00043 adjudicada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500043.jpg" alt="VALENCIA/VALÈNCIA — CL UE A4.2 CUART. INGENIEROS 3 P3(C)" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
+                <div class="phase-tag">ADJUDICADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 VALENCIA/VALÈNCIA (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00043</span>
+                </div>
+                <h3 class="card-title">VALENCIA/VALÈNCIA — CL UE A4.2 CUART. INGENIEROS 3 P3(C)</h3>
+                <div class="promoter-line">🏢 MAS DEL ROSARI PROMOTORA DE VIVIENDAS PROTEGIDAS, S.L.</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 21 en VENTA</span><span class="unit-chip unit-rent">🔑 8 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.454106,-0.384964" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="15"
+             data-loc="manises (valencia)"
+             data-date="2026-12-21 19:24:46.185887"
+             data-reg="sin_plazo"
+             data-phase="adjudicada"
+             data-search="manises — cl riu xuquer 6 manises (valencia) ute alcudia servicios y obras, s.l. - prom 95, s.l v-ecsa-25/00040 adjudicada sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://www.evha.es/PLAN-VIVE/assets/images/renders-promociones/V-ECSA-2500040.jpg" alt="MANISES — CL RIU XUQUER 6" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-adj">📋 ADJUDICADA</div>
+                <div class="phase-tag">ADJUDICADA</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 MANISES (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00040</span>
+                </div>
+                <h3 class="card-title">MANISES — CL RIU XUQUER 6</h3>
+                <div class="promoter-line">🏢 UTE ALCUDIA SERVICIOS Y OBRAS, S.L. - PROM 95, S.L</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 15 en VENTA</span><span class="unit-chip unit-rent">🔑 3 alquiler EVHA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.497375,-0.476022" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
+            </div>
+        </div>
+
+        <div class="card"
+             data-priority="3"
+             data-units="8"
+             data-loc="manises (valencia)"
+             data-date="2026-12-21 19:24:46.203575"
+             data-reg="sin_plazo"
+             data-phase="licitacion"
+             data-search="manises — cl domeño 8 manises (valencia) pendiente de adjudicación (en licitación) v-ecsa-25/00041 en licitación sin plazo publicado ">
+            <div class="card-image-wrap">
+                <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="MANISES — CL DOMEÑO 8" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'">
+                <div class="badge-status badge-lic">📜 EN LICITACIÓN</div>
+                <div class="phase-tag">EN LICITACIÓN</div>
+            </div>
+
+            <div class="card-body">
+                <div class="top-meta">
+                    <span class="location-tag">📍 MANISES (VALENCIA)</span>
+                    <span class="exp-code">#V-ECSA-25/00041</span>
+                </div>
+                <h3 class="card-title">MANISES — CL DOMEÑO 8</h3>
+                <div class="promoter-line">🏢 Pendiente de adjudicación (En licitación)</div>
+
+                <div class="units-box">
+                    <span class="unit-chip unit-sale">🏠 8 en VENTA</span>
+                </div>
+
+                <div class="reg-banner none">
+                    ⚪ Pendiente de apertura de plazo de inscripción
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="https://www.google.com/maps?q=39.496868,-0.471455" target="_blank" rel="noopener noreferrer" class="btn-pill btn-secondary">🗺️ Mapa</a>
             </div>
         </div>
 
     </div>
 
     <footer>
-        Buscador de Viviendas Protegidas y Promociones en Valencia &bull; Filtros y Ordenación Interactiva
+        Monitor Exclusivo EVha Plan VIVE (Generalitat Valenciana) &bull; Datos obtenidos directamente del buscador oficial de vivienda protegida
     </footer>
 </div>
 
 <script>
 function applyFiltersAndSort() {
-    let searchInput = document.getElementById('searchInput').value.toLowerCase();
-    let statusFilter = document.getElementById('statusFilter').value;
-    let sourceFilter = document.getElementById('sourceFilter').value;
-    let sortOrder = document.getElementById('sortOrder').value;
+    const searchInput = document.getElementById('searchInput').value.toLowerCase();
+    const regFilter = document.getElementById('regFilter').value;
+    const phaseFilter = document.getElementById('phaseFilter').value;
+    const sortOrder = document.getElementById('sortOrder').value;
 
-    let grid = document.getElementById('cardsGrid');
-    let cards = Array.from(grid.children);
+    const grid = document.getElementById('cardsGrid');
+    const cards = Array.from(grid.children);
     let visibleCount = 0;
 
     cards.forEach(card => {
-        let textMatch = card.getAttribute('data-search').includes(searchInput);
-        
-        let cardStatus = card.getAttribute('data-status');
-        let statusMatch = (statusFilter === 'all') || 
-            (statusFilter === 'entrega' && cardStatus.includes('entrega')) ||
-            (statusFilter === 'construccion' && cardStatus.includes('construcc')) ||
-            (statusFilter === 'venta' && cardStatus.includes('venta')) ||
-            (statusFilter === 'cooperativa' && cardStatus.includes('coop')) ||
-            (statusFilter === 'licitacion' && cardStatus.includes('licitac'));
+        const textMatch = card.getAttribute('data-search').includes(searchInput);
+        const regMatch = (regFilter === 'all') || (card.getAttribute('data-reg') === regFilter);
+        const phaseMatch = (phaseFilter === 'all') || (card.getAttribute('data-phase') === phaseFilter);
 
-        let cardSourceCat = card.getAttribute('data-source-category');
-        let sourceMatch = (sourceFilter === 'all') || (cardSourceCat === sourceFilter);
-
-        if (textMatch && statusMatch && sourceMatch) {
+        if (textMatch && regMatch && phaseMatch) {
             card.style.display = "flex";
             visibleCount++;
         } else {
@@ -553,20 +1170,17 @@ function applyFiltersAndSort() {
 
     document.getElementById('visibleCount').innerText = visibleCount;
 
-    // Ordenación dinámica de elementos visible e invisibles
     cards.sort((a, b) => {
-        if (sortOrder === 'date-desc') {
-            return parseInt(b.getAttribute('data-index')) - parseInt(a.getAttribute('data-index'));
-        } else if (sortOrder === 'date-asc') {
-            return parseInt(a.getAttribute('data-index')) - parseInt(b.getAttribute('data-index'));
-        } else if (sortOrder === 'price-asc') {
-            let pA = parseFloat(a.getAttribute('data-price')) || 9999999;
-            let pB = parseFloat(b.getAttribute('data-price')) || 9999999;
-            return pA - pB;
-        } else if (sortOrder === 'price-desc') {
-            let pA = parseFloat(a.getAttribute('data-price')) || 0;
-            let pB = parseFloat(b.getAttribute('data-price')) || 0;
-            return pB - pA;
+        if (sortOrder === 'priority') {
+            const pDiff = parseInt(a.getAttribute('data-priority')) - parseInt(b.getAttribute('data-priority'));
+            if (pDiff !== 0) return pDiff;
+            return parseInt(b.getAttribute('data-units')) - parseInt(a.getAttribute('data-units'));
+        } else if (sortOrder === 'units-desc') {
+            return parseInt(b.getAttribute('data-units')) - parseInt(a.getAttribute('data-units'));
+        } else if (sortOrder === 'loc-asc') {
+            return a.getAttribute('data-loc').localeCompare(b.getAttribute('data-loc'), 'es');
+        } else if (sortOrder === 'date-desc') {
+            return b.getAttribute('data-date').localeCompare(a.getAttribute('data-date'));
         }
         return 0;
     });
@@ -574,11 +1188,9 @@ function applyFiltersAndSort() {
     cards.forEach(card => grid.appendChild(card));
 }
 
-// Ejecutar ordenación inicial (más recientes primero)
 window.onload = function() {
     applyFiltersAndSort();
 };
 </script>
-
 </body>
 </html>

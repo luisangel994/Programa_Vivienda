@@ -2,85 +2,108 @@ import argparse
 import logging
 import sys
 import time
-from typing import List
+from typing import List, Tuple
 
-from config import LOOP_INTERVAL_SECONDS, MAX_PRICE_EUR
-from database import init_db, generate_notice_id, is_notice_seen, save_notice, get_recent_notices
+from config import (
+    EVHA_INCLUDE_LICITACION,
+    EVHA_MODALIDAD,
+    EVHA_PLAN_VIVE_INDEX_URL,
+    EVHA_PROVINCE_NAME,
+    LOOP_INTERVAL_SECONDS,
+)
+from database import (
+    generate_notice_id,
+    get_notice,
+    get_notices_full,
+    init_db,
+    purge_other_sources,
+    save_notice,
+    sync_active_status,
+)
 from fetchers.base import NoticeItem
-from fetchers.placsp import PLACSPFetcher
-from fetchers.dogv import DOGVFetcher
-from fetchers.cooperatives import CooperativesFetcher
-from fetchers.promotoras import PromotorasFetcher
-from fetchers.gva import GVAFetcher
+from fetchers.evha_plan_vive import EVhaPlanViveFetcher
 from filter_engine import FilterEngine
-from notifier import TelegramNotifier
+from notifier import DASHBOARD_URL, TelegramNotifier
 
 # Forzar codificación UTF-8 en consolas Windows
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8')
-if hasattr(sys.stderr, 'reconfigure'):
-    sys.stderr.reconfigure(encoding='utf-8')
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
 
 # Configuración de Logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s - %(message)s",
-    handlers=[logging.StreamHandler(sys.stdout)]
+    handlers=[logging.StreamHandler(sys.stdout)],
 )
 logger = logging.getLogger("ValenciaViviendaMain")
 
-def run_pipeline():
-    """Ejecuta el pipeline completo: extracción -> filtrado -> deduplicación -> notificación."""
-    logger.info("=== INICIANDO RUTA DE MONITORIZACIÓN DE VIVIENDA (VALENCIA VPO/VPP) ===")
-    logger.info(f"Filtro Presupuesto Máximo: {MAX_PRICE_EUR:,.2f} €")
 
-    # 1. Instanciar extractores
-    fetchers = [
-        PLACSPFetcher(),
-        DOGVFetcher(),
-        GVAFetcher(),
-        CooperativesFetcher(),
-        PromotorasFetcher(),
-    ]
+def run_pipeline(send_notifications: bool = True) -> Tuple[int, int]:
+    """
+    Ejecuta el pipeline exclusivo de EVha Plan VIVE:
+    extracción -> filtrado -> detección de nuevas promociones y cambios de inscripción -> notificación.
+    Devuelve (new_notices_count, updated_registrations_count).
+    """
+    logger.info("=== INICIANDO MONITOR EVha PLAN VIVE (BUSCADOR OFICIAL) ===")
+    logger.info(
+        f"Fuente exclusiva: {EVHA_PLAN_VIVE_INDEX_URL} | "
+        f"Provincia: {EVHA_PROVINCE_NAME or 'TODAS'} | "
+        f"Modalidad: {EVHA_MODALIDAD.upper()} | "
+        f"Incluir licitación: {'SÍ' if EVHA_INCLUDE_LICITACION else 'NO'}"
+    )
+
+    # 1. Extractor único: Buscador oficial EVha Plan VIVE
+    fetcher = EVhaPlanViveFetcher()
 
     all_raw_items: List[NoticeItem] = []
+    fetch_succeeded = False
 
-    # 2. Ingesta de datos
-    for fetcher in fetchers:
-        logger.info(f"Ejecutando extractor: {fetcher.name}...")
-        try:
-            items = fetcher.fetch()
-            logger.info(f"  -> Encontrados {len(items)} registros brutos en {fetcher.name}")
-            all_raw_items.extend(items)
-        except Exception as e:
-            logger.error(f"Error procesando {fetcher.name}: {e}")
+    logger.info(f"Ejecutando extractor: {fetcher.name}...")
+    try:
+        all_raw_items = fetcher.fetch()
+        fetch_succeeded = True
+        logger.info(f"  -> Encontradas {len(all_raw_items)} promociones en {fetcher.name}")
+    except Exception as e:
+        logger.error(f"Error procesando {fetcher.name}: {e}")
 
-    logger.info(f"Total registros brutos recolectados: {len(all_raw_items)}")
+    if not fetch_succeeded:
+        logger.error("Rastreo abortado por error de conexión; se mantiene intacto el estado actual de la DB.")
+        return 0, 0
 
-    # 3. Filtrado según reglas de negocio
+    # 2. Filtrado de seguridad según configuración
     filter_engine = FilterEngine()
     filtered_items = filter_engine.filter_items(all_raw_items)
-    logger.info(f"Total registros calificados tras filtrado de reglas: {len(filtered_items)}")
+    logger.info(f"Total promociones válidas tras filtrado: {len(filtered_items)}")
 
-    # 4. Deduplicación y Notificación
+    # 3. Limpiar registros heredados de otras fuentes antiguas (si existen)
+    purged = purge_other_sources(allowed_source=fetcher.source_label)
+    if purged > 0:
+        logger.info(f"Limpiados {purged} registros antiguos de otras fuentes en housing.db.")
+
+    # 4. Deduplicación, detección de cambios de inscripción y notificación
     notifier = TelegramNotifier()
-    if not notifier.is_configured():
+    if send_notifications and not notifier.is_configured():
         logger.warning("⚠️  Telegram Bot no está configurado en el archivo .env.")
-        logger.warning("   Para recibir alertas en tu móvil, configura TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID.")
+        logger.warning("   Configura TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID para recibir alertas.")
 
     new_notices_count = 0
+    updated_registrations_count = 0
+
     for item in filtered_items:
         notice_id = generate_notice_id(item.source, item.raw_identifier or item.url)
-        
-        if not is_notice_seen(notice_id):
-            logger.info(f"🚨 ¡NUEVA OPORTUNIDAD ENCONTRADA! [{item.source}] {item.title}")
-            
-            # Enviar notificación si Telegram está listo
+        existing = get_notice(notice_id)
+
+        if existing is None:
+            logger.info(
+                f"🚨 ¡NUEVA PROMOCIÓN PLAN VIVE! [{item.expediente}] {item.title} "
+                f"| {item.phase} | {item.units} | {item.registration_status}"
+            )
             notified_success = False
-            if notifier.is_configured():
+            if send_notifications and notifier.is_configured():
                 notified_success = notifier.notify_item(item)
-            
-            # Guardar en SQLite
+
             save_notice(
                 notice_id=notice_id,
                 url=item.url,
@@ -94,28 +117,102 @@ def run_pipeline():
                 units=item.units,
                 bedrooms=item.bedrooms,
                 size_m2=item.size_m2,
-                status=item.status
+                status=item.status,
+                expediente=item.expediente,
+                promoter=item.promoter,
+                address=item.address,
+                phase=item.phase,
+                registration_status=item.registration_status,
+                registration_detail=item.registration_detail,
+                registration_url=item.registration_url,
+                pdf_url=item.pdf_url,
+                maps_url=item.maps_url,
+                website_url=item.website_url,
+                description=item.description,
+                sale_units=item.sale_units,
+                rental_units=item.rental_units,
             )
             new_notices_count += 1
         else:
-            logger.debug(f"Registro ya procesado previamente: {item.title}")
+            prev_reg = (
+                existing.get("registration_status") or "SIN PLAZO PUBLICADO",
+                existing.get("registration_detail") or "",
+                existing.get("registration_url") or "",
+            )
+            curr_reg = (
+                item.registration_status,
+                item.registration_detail,
+                item.registration_url,
+            )
 
-    # Sincronizar estado de viviendas activas vs vendidas/retiradas
-    current_run_ids = {generate_notice_id(item.source, item.raw_identifier or item.url) for item in filtered_items}
-    from database import sync_active_status
+            notified_update = False
+            if prev_reg != curr_reg:
+                logger.info(
+                    f"🔔 ¡CAMBIO EN INSCRIPCIÓN! [{item.expediente}] {item.title}: "
+                    f"'{prev_reg[0]}' -> '{curr_reg[0]}' ({curr_reg[1]})"
+                )
+                if send_notifications and notifier.is_configured():
+                    notified_update = notifier.notify_registration_update(
+                        item=item,
+                        prev_status=prev_reg[0],
+                        prev_detail=prev_reg[1],
+                    )
+                updated_registrations_count += 1
+
+            # Actualizar siempre metadatos, fase y last_seen preservando created_at
+            save_notice(
+                notice_id=notice_id,
+                url=item.url,
+                title=item.title,
+                source=item.source,
+                location=item.location,
+                price=item.price,
+                notice_type=item.notice_type,
+                notified=notified_update,
+                image_url=item.image_url,
+                units=item.units,
+                bedrooms=item.bedrooms,
+                size_m2=item.size_m2,
+                status=item.status,
+                expediente=item.expediente,
+                promoter=item.promoter,
+                address=item.address,
+                phase=item.phase,
+                registration_status=item.registration_status,
+                registration_detail=item.registration_detail,
+                registration_url=item.registration_url,
+                pdf_url=item.pdf_url,
+                maps_url=item.maps_url,
+                website_url=item.website_url,
+                description=item.description,
+                sale_units=item.sale_units,
+                rental_units=item.rental_units,
+            )
+
+    # 5. Sincronizar estado de promociones activas vs retiradas
+    current_run_ids = {
+        generate_notice_id(item.source, item.raw_identifier or item.url) for item in filtered_items
+    }
     sync_active_status(current_run_ids)
 
-    logger.info(f"=== PIPELINE COMPLETADO. Nuevas novedades registradas: {new_notices_count} ===")
-    return new_notices_count
+    logger.info(
+        f"=== PIPELINE COMPLETADO. Nuevas promociones: {new_notices_count} | "
+        f"Cambios de inscripción: {updated_registrations_count} ==="
+    )
+    return new_notices_count, updated_registrations_count
+
 
 def main():
-    parser = argparse.ArgumentParser(description="Bot de Monitorización de Vivienda Protegida (VPO/VPP) en Valencia")
+    parser = argparse.ArgumentParser(
+        description="Bot de Monitorización Exclusivo del Buscador EVha Plan VIVE (Valencia · Compra)"
+    )
     parser.add_argument("--once", action="store_true", help="Ejecutar una sola vez y salir (por defecto)")
     parser.add_argument("--loop", action="store_true", help="Ejecutar en bucle continuo según CHECK_INTERVAL_SECONDS")
     parser.add_argument("--test-telegram", action="store_true", help="Enviar un mensaje de prueba al bot de Telegram")
-    parser.add_argument("--list", action="store_true", help="Listar últimas novedades guardadas en la base de datos")
-    parser.add_argument("--html", action="store_true", help="Generar un informe visual en HTML y abrirlo en el navegador web")
+    parser.add_argument("--list", action="store_true", help="Listar promociones activas guardadas en la base de datos")
+    parser.add_argument("--html", action="store_true", help="Generar informe HTML interactivo y abrirlo en el navegador")
     parser.add_argument("--notify-summary", action="store_true", help="Enviar un resumen de ejecución a Telegram")
+    parser.add_argument("--no-notify", action="store_true", help="Actualizar la base de datos sin enviar alertas a Telegram")
 
     args = parser.parse_args()
 
@@ -124,11 +221,10 @@ def main():
 
     if args.html:
         from export_html import generate_html_report
-        # Ejecutar pipeline primero si la DB está vacía
-        from database import get_recent_notices
-        if not get_recent_notices(1):
-            logger.info("Base de datos vacía. Ejecutando rastreo inicial...")
-            run_pipeline()
+
+        if not get_notices_full(limit=1, only_active=True):
+            logger.info("Base de datos sin promociones activas. Ejecutando rastreo inicial...")
+            run_pipeline(send_notifications=not args.no_notify)
         generate_html_report(auto_open=True)
         return
 
@@ -138,11 +234,12 @@ def main():
             print("ERROR: Telegram no configurado. Revisa tu archivo .env (TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID).")
             sys.exit(1)
         print("Enviando mensaje de prueba a Telegram...")
-        dashboard_url = "https://raw.githack.com/luisangel994/Programa_Vivienda/main/report.html"
         test_msg = (
-            f"<b>🤖 Prueba de Conexión: Bot de Vivienda Valencia</b>\n\n"
-            f"¡El sistema de alertas está correctamente configurado y funcionando!\n\n"
-            f"🌐 <b><a href='{dashboard_url}'>VER CATÁLOGO DE VIVIENDAS (WEB HTML)</a></b>"
+            f"<b>🤖 Prueba de Conexión: Bot EVha Plan VIVE (Valencia)</b>\n\n"
+            f"¡El sistema de alertas está conectado y monitorizando exclusivamente el buscador oficial "
+            f"del Plan VIVE (Provincia de Valencia · Compra)!\n\n"
+            f"🏛️ <a href='{EVHA_PLAN_VIVE_INDEX_URL}'>Buscador Oficial EVha Plan VIVE</a>\n"
+            f"🌐 <b><a href='{DASHBOARD_URL}'>VER CATÁLOGO DE VIVIENDAS (WEB HTML)</a></b>"
         )
         if notifier.send_message(test_msg):
             print("¡Mensaje enviado con éxito! Revisa tu Telegram.")
@@ -151,38 +248,52 @@ def main():
         return
 
     if args.list:
-        notices = get_recent_notices(25)
-        print(f"\n--- ÚLTIMAS NOVEDADES REGISTRADAS EN DB ({len(notices)}) ---")
+        notices = get_notices_full(limit=100, only_active=True)
+        print(f"\n--- PROMOCIONES ACTIVAS EVha PLAN VIVE EN DB ({len(notices)}) ---")
         for n in notices:
-            id_, title, source, loc, price, url, created_at, notified = n
-            print(f"[{created_at}] [{source}] {title} | {loc} | {price:.2f} € | Notificado: {bool(notified)}")
-            print(f"   URL: {url}\n")
+            exp = n.get("expediente") or "-"
+            phase = n.get("phase") or "-"
+            reg = n.get("registration_status") or "SIN PLAZO PUBLICADO"
+            reg_det = n.get("registration_detail") or ""
+            print(
+                f"[{exp}] {n['title']} | {phase} | {n['units']} | "
+                f"Inscripción: {reg}" + (f" ({reg_det})" if reg_det else "")
+            )
+            print(f"   Promotor: {n.get('promoter') or '-'} | URL: {n['url']}\n")
         return
 
     if args.loop:
         logger.info(f"Modo bucle activado. Se ejecutará cada {LOOP_INTERVAL_SECONDS} segundos.")
         while True:
             try:
-                run_pipeline()
+                run_pipeline(send_notifications=not args.no_notify)
             except Exception as e:
                 logger.error(f"Error durante la ejecución en bucle: {e}")
             logger.info(f"Esperando {LOOP_INTERVAL_SECONDS} segundos para la próxima comprobación...")
             time.sleep(LOOP_INTERVAL_SECONDS)
     else:
-        new_count = run_pipeline()
-        if args.notify_summary:
-            from database import get_recent_notices
-            total_active = len(get_recent_notices(only_active=True))
-            dashboard_url = "https://raw.githack.com/luisangel994/Programa_Vivienda/main/report.html"
+        new_count, updated_count = run_pipeline(send_notifications=not args.no_notify)
+        if args.notify_summary and not args.no_notify:
+            active_notices = get_notices_full(limit=300, only_active=True)
+            total_active = len(active_notices)
+            open_count = sum(1 for n in active_notices if n.get("registration_status") == "INSCRIPCIÓN ABIERTA")
+            upcoming_count = sum(1 for n in active_notices if n.get("registration_status") == "PRÓXIMA APERTURA")
+            total_sale_units = sum(int(n.get("sale_units") or 0) for n in active_notices)
+
             notifier = TelegramNotifier()
             summary_msg = (
-                f"<b>🤖 Rastreador de Vivienda en Valencia</b>\n\n"
-                f"✅ Buscador ejecutado con éxito en la nube.\n"
-                f"📊 Oportunidades activas en catálogo: <b>{total_active}</b>\n"
-                f"🚨 Novedades registradas hoy: <b>{new_count}</b>\n\n"
-                f"🌐 <b><a href='{dashboard_url}'>VER CATÁLOGO COMPLETO (WEB HTML)</a></b>"
+                f"<b>🤖 Monitor EVha Plan VIVE (Valencia · Compra)</b>\n\n"
+                f"✅ Rastreo ejecutado con éxito.\n"
+                f"📊 Promociones activas: <b>{total_active}</b> ({total_sale_units} viviendas en venta)\n"
+                f"🟢 Con inscripción abierta: <b>{open_count}</b>\n"
+                f"🟡 Próxima apertura anunciada: <b>{upcoming_count}</b>\n"
+                f"🚨 Nuevas promociones hoy: <b>{new_count}</b>\n"
+                f"🔔 Cambios de inscripción hoy: <b>{updated_count}</b>\n\n"
+                f"🏛️ <a href='{EVHA_PLAN_VIVE_INDEX_URL}'>Buscador Oficial EVha Plan VIVE</a>\n"
+                f"🌐 <b><a href='{DASHBOARD_URL}'>VER CATÁLOGO COMPLETO (WEB HTML)</a></b>"
             )
             notifier.send_message(summary_msg)
+
 
 if __name__ == "__main__":
     main()

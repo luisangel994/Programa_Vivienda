@@ -1,56 +1,46 @@
-# 🏢 Monitor de Vivienda Protegida (VPO/VPP) y Suelo en Valencia
+# 🏛️ Monitor Exclusivo del Plan VIVE (EVha · Valencia)
 
-Programa automatizado en Python para rastrear licitaciones públicas de suelo, boletines oficiales (DOGV/PLACSP), gestoras de cooperativas y promotoras de obra nueva en Valencia y su área metropolitana, notificando novedades en tiempo real a través de un **Bot de Telegram**.
+Programa automatizado en Python que rastrea **exclusivamente** el **Buscador Oficial de Viviendas del Plan VIVE Comunitat Valenciana (EVha)**:
+👉 https://www.evha.es/PLAN-VIVE/castellano/index.php#buscador_viv
+
+Notifica en tiempo real por **Telegram** cuando aparece una nueva promoción o cuando cambia el estado/plazo de inscripción (por ejemplo, cuando se anuncia una próxima apertura o se abre el botón de inscripción), y genera un catálogo visual interactivo en `report.html`.
 
 ---
 
 ## 🚀 Características Principales
 
-- **Multi-Fuente**: Rastreos en PLACSP (EVha / AUMSA), DOGV, cooperativas (SFI Consulting, CooperOpen, Prygesa, FECOVI, Libra, TPM Homes) y promotoras (Metrovacesa, Culmia, Olivares Consultores, Grupo Ática, Urbages 99, Avintia).
-- **Filtro Inteligente por Presupuesto y Zona**:
-  - Presupuesto máximo configurable por defecto en **300.000 €**.
-  - Filtrado específico para **Valencia Capital** (Patraix, Malilla, Quatre Carreres, Benimaclet, Turianova, Nou Moles) y **Corona Metropolitana** (Torrent, Mislata, Quart de Poblet, Paterna, L'Eliana, Sagunto, etc.).
-  - Coincidencia con palabras clave obligatorias (`VPO`, `VPP`, `cooperativa`, `Plan VIVE`, `derecho de superficie`, `obra nueva`) y lista negra de descartes (`alquiler únicamente`, `subasta judicial`, `suelo industrial`).
-- **Control de Duplicados**: Persistencia en base de datos local SQLite (`housing.db`) con hashing de IDs para evitar notificaciones repetidas.
-- **Notificaciones por Telegram**: Envío instantáneo de fichas con ubicación, precio estimado, fuente y enlace directo.
+- **Fuente Única Oficial**: Consulta únicamente el buscador oficial del Plan VIVE de EVha (`buscador_viv.php`), cubriendo todas las fases:
+  - 📜 **En licitación** (`fase=SL`)
+  - 📋 **Adjudicadas** (`fase=SA`)
+  - 🏗️ **En construcción** (`fase=CO`)
+  - 🔑 **Terminadas** (`fase=TE`)
+- **Filtros por Defecto**:
+  - **Provincia**: Provincia de **Valencia** (`EVHA_PROVINCE_CODE=46`, `EVHA_PROVINCE_NAME=VALENCIA`).
+  - **Modalidad**: **Solo Compra** (promociones con viviendas **en VENTA**, `EVHA_MODALIDAD=venta`).
+- **Alertas Inteligentes por Telegram**:
+  - 🚨 **Nueva promoción** detectada en el buscador.
+  - 🟢 / 🟡 **Cambio de inscripción**: detecta automáticamente cuando una promoción ya registrada pasa a **Próxima apertura**, abre el plazo (**Inscripción abierta** con enlace directo) o cierra plazo.
+  - Incluye municipio, dirección, promotor, expediente oficial, número de viviendas en venta, web del promotor, PDF/anuncio y ubicación en Google Maps.
+- **Control de Duplicados y Retiradas**: Persistencia en SQLite (`housing.db`) indexada por número de expediente oficial de EVha.
+- **Panel HTML Interactivo (`report.html`)**: Filtros por estado de inscripción, fase de obra, buscador en tiempo real y ordenación por prioridad.
 
 ---
 
-## 🛠️ Requisitos e Instalación
-
-### 1. Requisitos de Software
-- Python 3.8 o superior instalado.
-
-### 2. Instalación de Dependencias
-Abre una terminal/consola en esta carpeta y ejecuta:
+## 🛠️ Instalación
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-## 📲 Configuración del Bot de Telegram (Paso a Paso)
-
-Para recibir las alertas en tu teléfono móvil u ordenador:
-
-1. **Crear tu Bot**:
-   - Abre Telegram y busca a **`@BotFather`**.
-   - Envía el comando `/newbot` y sigue las instrucciones para ponerle un nombre a tu bot (ej: `ViviendaValenciaBot`).
-   - Copia el **HTTP API TOKEN** que te proporcione (ejemplo: `7123456789:ABCdefGHIjklMNO...`).
-
-2. **Obtener tu Chat ID**:
-   - En Telegram, busca a **`@userinfobot`** y envíale cualquier mensaje.
-   - Te responderá con tu **`Id`** numérico (ejemplo: `12345678`).
-   - Inicia conversación con tu bot recién creado enviándole el mensaje `/start`.
-
-3. **Configurar el archivo `.env`**:
-   - Abre el archivo `.env` creado en la carpeta del proyecto y rellena los datos:
+Configura tu archivo `.env` (puedes copiar `.env.example`):
 
 ```env
-TELEGRAM_BOT_TOKEN=7123456789:ABCdefGHIjklMNO...
-TELEGRAM_CHAT_ID=12345678
-MAX_PRICE_EUR=300000
+TELEGRAM_BOT_TOKEN=tu_token_del_bot
+TELEGRAM_CHAT_ID=tu_chat_id
+EVHA_PROVINCE_CODE=46
+EVHA_PROVINCE_NAME=VALENCIA
+EVHA_MODALIDAD=venta
+EVHA_INCLUDE_LICITACION=true
 CHECK_INTERVAL_SECONDS=14400
 ```
 
@@ -58,77 +48,57 @@ CHECK_INTERVAL_SECONDS=14400
 
 ## 💻 Modos de Ejecución
 
-### 1. Probar y Ver Ofertas en el Navegador Web (Panel HTML Interactivo)
-Puedes generar un informe visual con tarjetas interactivas, buscador en tiempo real y enlaces directos a cada oportunidad sin necesidad de configurar Telegram aún:
+### 1. Ejecutar una comprobación manual (con alertas a Telegram)
+```bash
+py main.py
+```
 
+### 2. Actualizar la base de datos sin enviar mensajes a Telegram
+```bash
+py main.py --no-notify
+```
+
+### 3. Generar y abrir el panel HTML interactivo (`report.html`)
 ```bash
 py main.py --html
 ```
-Esto creará y abrirá automáticamente el archivo `report.html` en tu navegador habitual.
+
+### 4. Listar promociones activas guardadas en la base de datos
+```bash
+py main.py --list
+```
+
+### 5. Probar la conexión con Telegram
+```bash
+py main.py --test-telegram
+```
+
+### 6. Ejecutar en bucle continuo
+```bash
+py main.py --loop
+```
 
 ---
 
-### 2. Comprobar la Configuración de Telegram
-Verifica que tu bot envía mensajes correctamente:
+## ☁️ Ejecución Automática en GitHub Actions
 
-```bash
-python main.py --test-telegram
-```
-
-### 2. Ejecutar una Sola Comprobación (Modo Manual / Cron)
-Busca novedades, las guarda en la base de datos y envía alertas por Telegram si encuentra oportunidades nuevas:
-
-```bash
-python main.py
-```
-
-### 3. Ejecutar en Bucle Continuo (Modo Daemon)
-El programa se quedará funcionando en segundo plano y comprobará automáticamente el mercado cada 4 horas (14.400 segundos):
-
-```bash
-python main.py --loop
-```
-
-### 5. Ejecución 100% Gratuita en la Nube con tu Ordenador Apagado (GitHub Actions)
-
-Puedes subir este proyecto a un repositorio privado de GitHub para que los servidores de GitHub ejecuten la búsqueda **todos los días automáticamente sin necesidad de encender tu PC**:
-
-1. Crea un repositorio en [GitHub.com](https://github.com).
-2. Sube esta carpeta a tu repositorio:
-   ```bash
-   git init
-   git add .
-   git commit -m "Inicializar Valencia Housing Bot"
-   git remote add origin https://github.com/TU_USUARIO/Programa_Vivienda.git
-   git push -u origin main
-   ```
-3. En tu repositorio de GitHub, ve a **Settings > Secrets and variables > Actions** y añade dos secretos:
-   - `TELEGRAM_BOT_TOKEN`: Tu token del bot de Telegram.
-   - `TELEGRAM_CHAT_ID`: Tu Chat ID de Telegram.
-4. **¡Listo!** GitHub ejecutará automáticamente la búsqueda todos los días a las 08:00 AM, actualizará la base de datos y te enviará las novedades a tu móvil por Telegram.
+El flujo [`.github/workflows/housing_tracker.yml`](.github/workflows/housing_tracker.yml) ejecuta `python main.py --notify-summary` y `python export_html.py` automáticamente todos los días, actualizando `housing.db` y `report.html` en el repositorio.
 
 ---
 
-## 🧹 Gestión Automática de Viviendas Vendidas o Retiradas
+## 📁 Estructura del Proyecto
 
-El sistema incluye una función de **Sincronización de Disponibilidad**:
-- Cada vez que el script se ejecuta, compara el catálogo activo de las webs con tu base de datos local.
-- Si una promotora retira una vivienda o licitación por haber sido vendida o finalizada, el programa la detecta y la **oculta del panel de ofertas activas**, garantizando que tu informe muestre únicamente inmuebles disponibles en tiempo real.
-
-
-```
+```text
 Programa_Vivienda/
-├── config.py             # Configuración de filtros, municipios, presupuesto y keywords
-├── database.py           # Persistencia y deduplicación en SQLite (housing.db)
-├── filter_engine.py      # Motor de reglas de negocio para validar anuncios
-├── notifier.py           # Integración con la API de Telegram Bot
-├── main.py               # Script principal y CLI
-├── fetchers/             # Extractores por fuentes de información
-│   ├── base.py           # Clase base NoticeItem
-│   ├── placsp.py         # Licitaciones públicas de suelo (EVha/AUMSA)
-│   ├── dogv.py           # Diari Oficial de la Generalitat Valenciana
-│   ├── cooperatives.py   # Gestoras de cooperativas (SFI, CooperOpen, Prygesa, etc.)
-│   └── promotoras.py     # Promotoras y comercializadoras (Metrovacesa, Olivares, etc.)
-├── requirements.txt      # Dependencias de Python
-└── .env                  # Credenciales y ajustes personales
+├── config.py                  # Configuración del buscador EVha Plan VIVE y Telegram
+├── database.py                # Persistencia en SQLite (housing.db) y seguimiento de inscripciones
+├── filter_engine.py           # Validación de provincia y modalidad
+├── notifier.py                # Alertas de nuevas promociones y cambios de inscripción en Telegram
+├── export_html.py             # Generador del panel web interactivo (report.html)
+├── main.py                    # Pipeline principal y CLI
+├── fetchers/
+│   ├── base.py                # Modelo NoticeItem y clase BaseFetcher
+│   └── evha_plan_vive.py      # Extractor oficial exclusivo de EVha Plan VIVE
+├── requirements.txt           # Dependencias Python
+└── .env.example               # Plantilla de variables de entorno
 ```
