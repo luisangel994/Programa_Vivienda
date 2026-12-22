@@ -2,13 +2,13 @@ name: EVha Plan VIVE Housing Tracker Auto-Run
 
 on:
   schedule:
-    # 07:00 UTC (08:00 España invierno / 09:00 verano) -> rastreo + resumen diario
+    # 07:00 UTC (08:00 España invierno / 09:00 verano)
     - cron: '0 7 * * *'
     # 08:05 UTC (09:05 España invierno / 10:05 verano) -> justo tras aperturas a las 09:00 h
     - cron: '5 8 * * *'
-    # 11:00 UTC (12:00 España invierno / 13:00 verano) -> comprobación mediodía
+    # 11:00 UTC (12:00 España invierno / 13:00 verano)
     - cron: '0 11 * * *'
-    # 16:00 UTC (17:00 España invierno / 18:00 verano) -> comprobación tarde
+    # 16:00 UTC (17:00 España invierno / 18:00 verano)
     - cron: '0 16 * * *'
   workflow_dispatch: # Permite ejecutarlo manualmente con un clic desde GitHub
 
@@ -34,7 +34,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Ejecutar Monitor EVha Plan VIVE y Generar Catálogo HTML
+      - name: Ejecutar Monitor EVha Plan VIVE (solo avisa si hay novedades o cambios)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -55,12 +55,3 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add housing.db report.html
           git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update EVha Plan VIVE DB and report.html [skip ci]" && git push)
-
-      - name: Enviar Resumen Diario por Telegram con Enlace Sin Caché
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 7 * * *'
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          COMMIT_SHA=$(git rev-parse --short HEAD)
-          DASHBOARD_URL="https://raw.githack.com/luisangel994/Programa_Vivienda/${COMMIT_SHA}/report.html" python main.py --only-summary

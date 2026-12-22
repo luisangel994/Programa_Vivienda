@@ -174,6 +174,21 @@ class TelegramNotifier:
         )
         return self.send_message(msg)
 
+    def notify_phase_update(self, item: NoticeItem, prev_phase: str) -> bool:
+        """Envía alerta cuando una promoción avanza de fase (ej. Licitación -> Adjudicada -> Construcción)."""
+        msg = (
+            f"🏗️ <b>¡CAMBIO DE FASE — PLAN VIVE VALENCIA!</b>\n\n"
+            f"🏠 <b>{_esc(item.title)}</b>\n"
+            f"📍 <b>Ubicación:</b> {_esc(item.location)}\n"
+            f"🏢 <b>Promotor:</b> {_esc(item.promoter)}\n"
+            f"🔑 <b>Viviendas:</b> {_esc(item.units)}\n"
+            f"🆔 <b>Expediente:</b> <code>{_esc(item.expediente)}</code>\n\n"
+            f"↩️ <b>Fase anterior:</b> {_esc(prev_phase)}\n"
+            f"➡️ <b>Fase actual:</b> <b>{_esc(item.phase)}</b>\n\n"
+            f"{_format_links_block(item)}"
+        )
+        return self.send_message(msg)
+
     def send_test_notification(self) -> bool:
         """Envía un mensaje de prueba para validar que el token y el chat_id son correctos."""
         msg = (

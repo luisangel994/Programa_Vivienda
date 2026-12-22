@@ -155,6 +155,8 @@ def run_pipeline(send_notifications: bool = True) -> Tuple[int, int]:
                 item.registration_detail,
                 item.registration_url,
             )
+            prev_phase = (existing.get("phase") or "").strip()
+            prev_sale_units = int(existing.get("sale_units") or 0)
 
             notified_update = False
             if prev_reg != curr_reg:
@@ -168,6 +170,21 @@ def run_pipeline(send_notifications: bool = True) -> Tuple[int, int]:
                         prev_status=prev_reg[0],
                         prev_detail=prev_reg[1],
                     )
+                updated_registrations_count += 1
+            elif prev_sale_units == 0 and item.sale_units > 0:
+                logger.info(
+                    f"🚨 ¡NUEVAS VIVIENDAS EN VENTA PUBLICADAS! [{item.expediente}] {item.title}: {item.units}"
+                )
+                if send_notifications and notifier.is_configured() and should_notify_item(item):
+                    notified_update = notifier.notify_item(item)
+                updated_registrations_count += 1
+            elif prev_phase and item.phase and prev_phase != item.phase:
+                logger.info(
+                    f"🏗️ ¡CAMBIO DE FASE! [{item.expediente}] {item.title}: "
+                    f"'{prev_phase}' -> '{item.phase}'"
+                )
+                if send_notifications and notifier.is_configured() and should_notify_item(item):
+                    notified_update = notifier.notify_phase_update(item=item, prev_phase=prev_phase)
                 updated_registrations_count += 1
 
             # Actualizar siempre metadatos, fase y last_seen preservando created_at
